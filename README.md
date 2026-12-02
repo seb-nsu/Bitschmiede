@@ -41,6 +41,10 @@ Ich bin Projektleiter und Product Owner dieses Projekts. Design-Dokument, Spezif
 | `docs/UMSETZUNGSPLAN-Etappe-1.md` | Etappe 1 „Kern“: Teilschritte, Entscheidungen, Stand |
 | `docs/UMSETZUNGSPLAN-Etappe-2.md` | Etappe 2 „Engines“: Teilschritte, Annahmen, Stand |
 | `docs/UMSETZUNGSPLAN-Etappe-3.md` | Etappe 3 „KI und Lizenzen“: Teilschritte, Annahmen, Stand |
+| `docs/UMSETZUNGSPLAN-Etappe-4.md` … `-6c.md` | Etappen 4 „Marketing und Release“, 4b „Spielgefühl“, 5 „Live-Betrieb“, 6a „Ausbau I“, 6b „Ausbau II“, 6c „Entwicklung ausbauen“ |
+| `docs/ROADMAP.md` | Gebaute Etappen, offene Punkte, Weg zu 1.0 und Updates nach 1.0 |
+| `docs/SPIELTEST-1.0.md` | Plan für den Spieltest mit zwei Personen vor Early Access |
+| `docs/MODDING.md`, `docs/TEXTE.md` | Mods für Daten; Regeln für Spieltexte |
 | `docs/design/Design-Dokument.md` | Vision, Systeme, Begründungen |
 | `docs/spec/S00-Uebersicht-und-Abgleich.md` | Konventionen, Glossar, Abgleich A01–A47 |
 | `docs/spec/S01` … `S14`, `Datenblatt-Startwerte.md` | Verbindliche Spezifikation |
@@ -52,11 +56,21 @@ Ich bin Projektleiter und Product Owner dieses Projekts. Design-Dokument, Spezif
 
 ## Stand
 
-Etappe 1 „Kern“ ist gebaut (Teilschritte 1.1–1.8): 1980 bis 2000 spielbar mit Plattformen, Verkäufen, Finanzen, Steuern, Krediten, Insolvenz, Büro, Ports und Addons, Ereigniskatalog, Jahrbuch, Speichern mit Autosave und Ironman. Offen ist die Abnahme mit Testspielern (1.9).
+Alle Etappen für den Umfang von 1.0 sind gebaut (Übersicht in [docs/ROADMAP.md](docs/ROADMAP.md)):
 
-Etappe 2 „Engines“ ist gebaut (Teilschritte 2.1–2.9): eigene Engine mit acht Modulen, Stand der Technik und Engine-Faktor E, Engine-Team mit Forschung, Versionen und technischer Schuld, Fremdmodule zum Lizenzieren oder Kaufen, Engine-Bindung mit Feature-Freeze und Bestellung gesperrter Karten, Leistungsbudget je Plattform mit abgespeckten Versionen, Marken mit Franchise-Cockpit, Technik-Update, Upgrade und Remaster. Offen ist die Abnahme mit Testspielern; Balancing-Fragen stehen in `docs/OFFENE-FRAGEN.md`.
+- **1 Kern:** Projekte, Wertung mit Aufschlüsselung, Finanzen, Bühne, Speichern mit Autosave und Ironman
+- **2 Engines:** acht Module, technische Schuld, Fremdmodule, Marken mit Franchise-Cockpit
+- **3 KI und Lizenzen:** Welt bis 2040 mit KI-Studios, Rivalen, Lizenzmarkt, Teams, Produzenten, Büro
+- **4 Marketing und Release:** Interesse, Messen, Release-Paket, Vertrieb, Preisaktionen, Ziele, Szenarien, Spielende
+- **4b Spielgefühl:** Bühne mit Leben, Momente, Symbole, Musik, 15 Genres und 60 Themen
+- **5 Live-Betrieb:** Bugs und Patches, DLC, MMO, F2P, Live-Service, Early Access, Merchandising
+- **6a/6b Ausbau:** Ereignisketten, Marktphasen, Publisher-Verhandlung, Standorte, Zukunftsepoche ab 2025, Börsengang, Übernahmen
+- **6c Entwicklung ausbauen:** große Projekte und AAA, Fachteams, Auftragsspiele, freies Startjahr, Lernpfad, Handbuch
 
-Etappe 3 „KI und Lizenzen“ ist gebaut (Teilschritte 3.1–3.12): Welt bis 2040, rund 20 bis 50 KI-Studios mit Archetypen, Nutzwert-Entscheidungen und „Warum?“, Engine-Lizenzmarkt in beide Richtungen mit Preis-Schocks, Rivalen mit Chef, Gedächtnis und Gegenzügen, Plattformbeziehungen und Devkit-Wellen, Teams und Schlüsselpersonen, Produzenten und Regeln, Büro mit Grundrissen und Ausstattung, Markenmarkt, Markt-Ansicht und Bühne mit Figuren. Offen ist die Abnahme mit Testspielern; Balancing-Fragen stehen in `docs/OFFENE-FRAGEN.md`.
+Seit 27.11.2026 gibt es eine Windows-Version zum Herunterladen (Workflow `release.yml` bei einem Tag `v*`), und
+`check.yml` führt `npm run check` bei jedem Push aus. Aktuelle Etappe ist der Abschluss von 1.0. Offen sind vor
+allem der Spieltest mit zwei Personen ([docs/SPIELTEST-1.0.md](docs/SPIELTEST-1.0.md)) und das Geld-Balancing bis
+2040; Balancing-Fragen stehen in `docs/OFFENE-FRAGEN.md`.
 
 Quelle der Dokumente: Claude Docs „Game Studio Tycoon – Design-Dokument“, Stand 29.10.2026. Änderungen am Design ab jetzt in diesem Repository pflegen.
 
