@@ -7,6 +7,7 @@ import type { Sim } from "../useSim";
 import { logText } from "./Focus";
 import { BrandShelf } from "./BrandMarket";
 import { useState } from "react";
+import { DeviceIcon, StudioEmblem } from "../cover";
 
 export function Market({ view, sim, t, lang }: { view: ViewModel; sim: Sim; t: T; lang: Lang }) {
   return (
@@ -99,7 +100,7 @@ function PlatformStream({ view, t, lang }: { view: ViewModel; t: T; lang: Lang }
       <ul className="stream small">
         {list.map((p) => (
           <li key={p.id}>
-            <span className="stream-name">{t(`platform.${p.id}`)}</span>
+            <span className="stream-name"><DeviceIcon id={p.id} type={p.type} medium={p.medium} size={30} /> {t(`platform.${p.id}`)}</span>
             <span className="stream-track"><span className={`stream-band tl-${p.type}`} style={{ width: `${Math.max(2, Math.round((p.base / max) * 100))}%` }} /></span>
             <span className="muted">
               {t("form.base", { n: fmtInt(Math.round(p.base / 100000) / 10, lang) })} · {fmtPct(Math.round((p.base * 10000) / Math.max(1, total)), lang)}
@@ -125,7 +126,7 @@ function Ranking({ view, t, lang }: { view: ViewModel; t: T; lang: Lang }) {
           {view.ranking.entries.map((e) => (
             <tr key={e.id} className={e.player ? "ranking-you" : undefined}>
               <td>{e.rank}</td>
-              <th scope="row">{e.player ? t("ranking.you") : e.name}{e.archetype && <span className="muted small"> · {t(`archetype.${e.archetype}`)}</span>}</th>
+              <th scope="row">{!e.player && <StudioEmblem name={e.name} size={18} />}{e.player ? t("ranking.you") : e.name}{e.archetype && <span className="muted small"> · {t(`archetype.${e.archetype}`)}</span>}</th>
               <td>{fmtInt(e.people, lang)}</td>
               <td>{fmtMoney(e.revenueCent, lang)}</td>
               <td>{fmtPct(e.shareBp, lang)}</td>
@@ -148,7 +149,7 @@ function Rivals({ view, sim, t, lang }: { view: ViewModel; sim: Sim; t: T; lang:
         {view.rivals.map((r) => (
           <details key={r.id} className="rival-line" aria-label={r.name}>
             <summary>
-              <strong>{r.name}</strong> <span className="muted small">· {t(`archetype.${r.archetype}`)} · {t("rival.chief", { chief: r.chief, mood: t(`rival.mood.${r.mood}`) })}</span>
+              <StudioEmblem name={r.name} size={26} /> <strong>{r.name}</strong> <span className="muted small">· {t(`archetype.${r.archetype}`)} · {t("rival.chief", { chief: r.chief, mood: t(`rival.mood.${r.mood}`) })}</span>
               {r.goals && <span className="small"> · {t("rival.goals", { goals: r.goals.map((g) => t(`rival.goal.${g}`)).join(", ") })}</span>}
               {Math.round(r.relationBp / 100) !== 0 && <span className="small"> · {t("rival.relation", { n: Math.round(r.relationBp / 100) })}</span>}
             </summary>

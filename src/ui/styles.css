@@ -859,3 +859,18 @@ ul.motivation { list-style: none; margin: 0.6rem 0; padding: 0; display: grid; g
 :root[data-theme="epoche"] .zentrale > .stage-box[open] + .tiles .tile:last-child { border-right: 0; }
 :root[data-theme="epoche"] .zentrale .tile-title { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.8125rem; }
 :root[data-theme="epoche"] .zentrale .stage { border-radius: var(--radius) var(--radius) 0 0; }
+
+/* UI-R20: Cover und Geräte-Silhouetten (src/ui/cover.tsx). */
+.cover { display: block; flex: none; border-radius: 3px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
+.pulse-card { flex-direction: row; align-items: flex-start; gap: 0.7rem; }
+.pulse-body { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; flex: 1; }
+.vcard-head-cover { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.75rem; align-items: start; }
+.vcard-head-cover > .cover { grid-row: span 2; }
+.stream li { grid-template-columns: 10rem minmax(0, 1fr) auto; }
+.stream-name { display: inline-flex; align-items: center; gap: 0.4rem; }
+.device { flex: none; }
+:root[data-theme="kontrast"] .cover { box-shadow: none; outline: 2px solid var(--text); }
+.emblem { display: inline-block; vertical-align: middle; margin-right: 0.35rem; flex: none; }
+.reveal-cover { display: flex; justify-content: center; margin-bottom: 0.6rem; }
+.reveal-cover .cover { animation: pop 0.5s ease-out; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+:root[data-motion="reduziert"] .reveal-cover .cover { animation: none; }

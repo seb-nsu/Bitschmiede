@@ -7,6 +7,7 @@ import type { Lang, T } from "../texts";
 import { Waterfall } from "../viz";
 import { KnowledgeLine } from "./Knowledge";
 import { type ArticleId, HelpLink, openHelp } from "./Handbook";
+import { epochOfYear, GameCover } from "../cover";
 
 const AREA_ORDER = ["gameplay", "grafik", "sound", "story", "technik"] as const;
 
@@ -52,6 +53,7 @@ export function ReleaseReveal({ product, knowledge, onClose, t, lang, releasedCo
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="reveal-title">
       <div className="reveal panel">
+        <div className="reveal-cover"><GameCover id={product.id} title={product.title} genre={product.genre} theme={product.theme} epoch={epochOfYear(r.year)} width={120} /></div>
         <h2 id="reveal-title">{product.title}</h2>
         {stage === 0 && <p className="press">{t("release.pressJudges")}</p>}
         {stage >= 1 && r.reviews && (
