@@ -157,6 +157,8 @@
   "brandMarket.fans": "{n} Fans · Stärke {s}",
   "brandMarket.templateLabel": "Vorlage",
   "brandMarket.shelfHint": "Fremde Marken lizenzieren oder kaufen: im Regal der Markt-Ansicht.",
+  "market.weather": "Trendwetter der Genres",
+  "market.weatherHint": "Sonne: im Kommen, Wolken: normal, Regen: aus der Mode.",
   "market.platforms": "Plattformen nach aktiver Basis",
   "brandMarket.strength": "Markenstärke {s}",
   "brandMarket.col.brand": "Marke",

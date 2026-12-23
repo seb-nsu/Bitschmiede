@@ -234,3 +234,30 @@ export function StudioEmblem({ name, size = 22 }: { name: string; size?: number 
     </svg>
   );
 }
+
+/** Wetter für einen Trend: Sonne (im Kommen), Wolken (normal), Regen (aus der Mode). */
+export function WeatherIcon({ kind, size = 34 }: { kind: "up" | "flat" | "down"; size?: number }) {
+  return (
+    <svg className={`wx wx-${kind}`} viewBox="0 0 32 32" width={size} height={size} aria-hidden="true">
+      {kind === "up" && (
+        <g>
+          <g stroke="#f2a516" strokeWidth="2" strokeLinecap="round">
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <line key={a} x1="16" y1="3" x2="16" y2="7" transform={`rotate(${a} 16 16)`} />)}
+          </g>
+          <circle cx="16" cy="16" r="7" fill="#ffc83d" stroke="#e39a12" />
+        </g>
+      )}
+      {kind !== "up" && (
+        <g>
+          {kind === "flat" && <circle cx="21" cy="11" r="5.5" fill="#ffc83d" stroke="#e39a12" />}
+          <path d="M8 22a5 5 0 0 1 1-9.9A7 7 0 0 1 22.5 13 4.5 4.5 0 0 1 24 22z" fill={kind === "down" ? "#8d99a8" : "#e8edf3"} stroke={kind === "down" ? "#5d6876" : "#9aa6b4"} />
+          {kind === "down" && (
+            <g stroke="#3d8bd9" strokeWidth="2" strokeLinecap="round">
+              <line x1="11" y1="25" x2="9.5" y2="29" /><line x1="16.5" y1="25" x2="15" y2="29" /><line x1="22" y1="25" x2="20.5" y2="29" />
+            </g>
+          )}
+        </g>
+      )}
+    </svg>
+  );
+}

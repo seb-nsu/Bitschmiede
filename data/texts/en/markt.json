@@ -157,6 +157,8 @@
   "brandMarket.fans": "{n} fans · strength {s}",
   "brandMarket.templateLabel": "Template",
   "brandMarket.shelfHint": "License or buy other brands on the shelf in the market view.",
+  "market.weather": "Genre trend weather",
+  "market.weatherHint": "Sun: on the rise, clouds: normal, rain: out of fashion.",
   "market.platforms": "Platforms by active base",
   "brandMarket.strength": "Brand strength {s}",
   "brandMarket.col.brand": "Brand",

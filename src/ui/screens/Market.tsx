@@ -7,7 +7,8 @@ import type { Sim } from "../useSim";
 import { logText } from "./Focus";
 import { BrandShelf } from "./BrandMarket";
 import { useState } from "react";
-import { DeviceIcon, StudioEmblem } from "../cover";
+import { DeviceIcon, StudioEmblem, WeatherIcon } from "../cover";
+import { Icon } from "../icons";
 
 export function Market({ view, sim, t, lang }: { view: ViewModel; sim: Sim; t: T; lang: Lang }) {
   return (
@@ -19,6 +20,7 @@ export function Market({ view, sim, t, lang }: { view: ViewModel; sim: Sim; t: T
       {/* Prüfung Fable 03.11.2026: die gesuchte Zahl (Platz, Marktanteil) oben; Hersteller nur mit Neuigkeit; Rivalen als Zeilen. */}
       <Position view={view} t={t} lang={lang} />
       <Future view={view} sim={sim} t={t} lang={lang} />
+      <TrendWeather view={view} t={t} />
       <Ranking view={view} t={t} lang={lang} />
       <PlatformStream view={view} t={t} lang={lang} />
       <FairYear view={view} sim={sim} t={t} lang={lang} />
@@ -86,6 +88,30 @@ function Position({ view, t, lang }: { view: ViewModel; t: T; lang: Lang }) {
     <p className="market-position">
       {t("market.position", { rank: me.rank, n: view.ranking.studios + 1, share: fmtPct(me.shareBp, lang), revenue: fmtMoney(me.revenueCent, lang) })}
     </p>
+  );
+}
+
+/** UI-R21: Markt = Wetterkarte. Genres als Kacheln mit Wetter nach Trend, stärkster Trend zuerst. Schwellen wie
+ *  „im Kommen“ und „aus der Mode“ in der Projekttafel (Board.tsx). */
+function TrendWeather({ view, t }: { view: ViewModel; t: T }) {
+  const list = [...view.catalog.genres].sort((a, b) => b.trendBp - a.trendBp || a.id.localeCompare(b.id));
+  return (
+    <>
+      <h3>{t("market.weather")}</h3>
+      <p className="small muted">{t("market.weatherHint")}</p>
+      <ul className="weather">
+        {list.map((g) => {
+          const kind = g.trendBp > 10500 ? "up" : g.trendBp < 9500 ? "down" : "flat";
+          return (
+            <li key={g.id} className={`weather-${kind}`} title={t(`form.trend.${kind}`)}>
+              <WeatherIcon kind={kind} />
+              <span className="weather-name"><Icon kind="genre" id={g.id} /> {t(`genre.${g.id}`)}</span>
+              <span className="sr-only">{t(`form.trend.${kind}`)}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }
 
