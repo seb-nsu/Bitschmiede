@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { ViewModel } from "../../sim/view/view";
 import type { Area, TeamFocus } from "../../sim/model/types";
 import { PeopleList } from "./People";
+import { OrgChart } from "./Org";
 import type { Sim } from "../useSim";
 import { fmtMoney, fmtPct } from "../format";
 import type { Lang, T } from "../texts";
@@ -17,6 +18,7 @@ export function TeamBar({ view, sim, t, lang }: { view: ViewModel; sim: Sim; t: 
         {t("office.current", { office: t(`office.${view.office.id}`), places: view.office.places, rent: fmtMoney(view.office.monthlyRentCent, lang) })}
         {view.office.moveWeeksLeft > 0 && <span className="badge"> {t("office.moving", { n: view.office.moveWeeksLeft })}</span>}
       </p>
+      <OrgChart view={view} t={t} />
       {moves.length > 0 && (
         <details className="small">
           <summary>{t("office.moveOptions", { n: moves.length })}</summary>

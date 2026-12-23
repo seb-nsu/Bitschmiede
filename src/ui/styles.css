@@ -945,3 +945,25 @@ ul.motivation { list-style: none; margin: 0.6rem 0; padding: 0; display: grid; g
 :root:not([data-theme="kontrast"]) .vcard-contract button:not(.primary),
 :root:not([data-theme="kontrast"]) .market-offers .vcard button:not(.primary) { background: #fffaf0; color: #2b2418; border: 1px solid #cdbf9c; border-radius: 4px; }
 :root:not([data-theme="kontrast"]) .vcard-contract .icon-genre, :root:not([data-theme="kontrast"]) .market-offers .vcard .icon-genre { color: #7a4f00; }
+
+/* UI-R21: Organigramm der Firma. Senkrechte und waagrechte Linien über Rahmen der Listenpunkte. */
+.org { margin: 0.8rem 0 1rem; display: grid; justify-items: center; }
+.org-root { display: grid; justify-items: center; padding: 0.45rem 1rem; border: 2px solid var(--accent); border-radius: var(--radius, 8px); background: var(--panel); box-shadow: var(--panel-shadow, none); position: relative; }
+.org-root::after { content: ""; position: absolute; left: 50%; bottom: -14px; height: 12px; border-left: 2px solid var(--line); }
+.org-children { list-style: none; margin: 14px 0 0; padding: 14px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; position: relative; width: 100%; }
+.org-children::before { content: ""; position: absolute; top: 0; left: 8%; right: 8%; border-top: 2px solid var(--line); }
+.org-node { position: relative; display: grid; gap: 0.35rem; justify-items: start; min-width: 150px; max-width: 220px; padding: 0.5rem 0.6rem; border: 1px solid var(--line); border-radius: var(--radius, 8px); background: var(--panel); }
+.org-node::before { content: ""; position: absolute; top: -15px; left: 50%; height: 14px; border-left: 2px solid var(--line); }
+.org-box { display: flex; gap: 0.5rem; align-items: center; min-width: 0; }
+.org-label { display: grid; min-width: 0; }
+.org-label strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.org-badge { width: 34px; height: 45px; display: grid; place-items: center; border-radius: 4px; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 1.2rem; flex: none; }
+.org-free { border-style: dashed; }
+
+/* UI-R21: Stammbaum einer Marke, Generationen von links nach rechts an einer Linie. */
+.brand-tree { list-style: none; margin: 0.4rem 0 0; padding: 0; display: flex; gap: 0.6rem; position: relative; overflow-x: auto; }
+.brand-tree::before { content: ""; position: absolute; left: 20px; right: 20px; top: 27px; border-top: 2px solid var(--line); z-index: 0; }
+.brand-tree li { position: relative; z-index: 1; display: grid; justify-items: center; gap: 0.15rem; width: 76px; text-align: center; }
+.brand-tree-title { max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brand-tree-score { font-size: 0.8125rem; color: var(--accent); }
+.brand-tree { width: max-content; max-width: 100%; }
