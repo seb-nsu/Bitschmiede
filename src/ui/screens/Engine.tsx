@@ -71,6 +71,19 @@ export function EngineWorkshop({ view, sim, t, lang }: { view: ViewModel; sim: S
         )}
         {e.rebuild && <p className="hint">{t("engine.rebuild", { module: t(`module.${e.rebuild}`) })}</p>}
         <PlanEditor key={`${e.plan.researchBp}-${e.plan.maintenanceBp}`} view={view} sim={sim} t={t} />
+        {/* UI-R21: Technik = Platine. Module als Chips, Stufe auf dem Chip, Lampe für den Abstand zum Stand der Technik,
+            Balken für technische Schuld. Die Tabelle darunter bleibt die genaue Ansicht (UI-R23). */}
+        <ul className="board" aria-label={t("engine.col.module")}>
+          {e.modules.map((m) => (
+            <li key={m.module} className={`chip${m.level < m.art ? " chip-behind" : ""}${m.debtBp >= 8000 ? " chip-debt" : ""}`}
+              title={t("engine.levelOf", { level: m.level, art: m.art, max: m.max })}>
+              <span className="chip-led" aria-hidden="true" />
+              <span className="chip-name">{t(`module.${m.module}`)}</span>
+              <strong className="chip-level">{m.level}{m.planned > m.level && <span className="chip-planned"> → {m.planned}</span>}</strong>
+              <span className="chip-debt-bar" aria-hidden="true"><span style={{ width: `${m.debtBp / 100}%` }} /></span>
+            </li>
+          ))}
+        </ul>
         <table className="ledger engine-modules">
           <thead>
             <tr>

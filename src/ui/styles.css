@@ -874,3 +874,45 @@ ul.motivation { list-style: none; margin: 0.6rem 0; padding: 0; display: grid; g
 .reveal-cover { display: flex; justify-content: center; margin-bottom: 0.6rem; }
 .reveal-cover .cover { animation: pop 0.5s ease-out; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
 :root[data-motion="reduziert"] .reveal-cover .cover { animation: none; }
+
+/* UI-R21: Engine-Werkstatt als Platine. Leiterbahnen als Verlauf, Module als Chips mit Beinchen. */
+.board {
+  list-style: none; margin: 0.8rem 0 1rem; padding: 1.1rem; display: grid; gap: 1.1rem 1.4rem;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); border-radius: 8px; border: 2px solid #0f3b25;
+  background:
+    linear-gradient(90deg, transparent 0 48%, rgba(214, 178, 92, 0.35) 48% 52%, transparent 52%) 0 50% / 100% 3px no-repeat,
+    repeating-linear-gradient(0deg, transparent 0 46px, rgba(214, 178, 92, 0.22) 46px 48px),
+    repeating-linear-gradient(90deg, transparent 0 74px, rgba(214, 178, 92, 0.16) 74px 76px),
+    radial-gradient(circle at 12px 12px, rgba(214, 178, 92, 0.5) 0 3px, transparent 4px) 0 0 / 76px 48px,
+    #1d5a3a;
+}
+.chip {
+  position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.2rem 0.45rem;
+  padding: 0.55rem 0.65rem 0.5rem; background: linear-gradient(#2b2d31, #1b1c1f); color: #e9e6dc; border-radius: 3px;
+  box-shadow: 0 2px 0 #0b0c0d, inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.chip::before, .chip::after {
+  content: ""; position: absolute; left: 10px; right: 10px; height: 5px;
+  background: repeating-linear-gradient(90deg, #b9bcc2 0 4px, transparent 4px 9px);
+}
+.chip::before { top: -5px; } .chip::after { bottom: -5px; }
+.chip-led { width: 8px; height: 8px; border-radius: 50%; background: #4fe08a; box-shadow: 0 0 6px #4fe08a; }
+.chip-behind .chip-led { background: #ff5a4a; box-shadow: 0 0 6px #ff5a4a; border-radius: 1px; transform: rotate(45deg); }
+.chip-name { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip-level { font-family: ui-monospace, Consolas, monospace; font-size: 1.05rem; color: #ffd34d; }
+.chip-planned { font-size: 0.8125rem; color: #9fd8ff; }
+.chip-debt-bar { grid-column: 1 / -1; height: 4px; background: rgba(255, 255, 255, 0.12); border-radius: 2px; overflow: hidden; }
+.chip-debt-bar > span { display: block; height: 100%; background: #d6b25c; }
+.chip-debt .chip-debt-bar > span { background: #ff5a4a; }
+:root[data-theme="kontrast"] .board { background: var(--panel); border-color: var(--text); }
+:root[data-theme="kontrast"] .chip { background: var(--panel); color: var(--text); border: 2px solid var(--text); box-shadow: none; }
+:root[data-theme="kontrast"] .chip-level { color: var(--text); }
+
+/* UI-R24: Wertungen im Release-Moment als Zeitschriften der Epoche. */
+:root[data-theme="epoche"] .magazine { background: var(--panel); box-shadow: var(--panel-shadow); border-radius: var(--radius); }
+:root[data-theme="epoche"][data-epoch="80"] .magazine { background: #f3ead2; color: #2b2216; border-color: #2b2216; font-family: ui-monospace, Consolas, monospace; }
+:root[data-theme="epoche"][data-epoch="80"] .magazine-name { color: #6b5636; }
+:root[data-theme="epoche"][data-epoch="90"] .magazine { background: linear-gradient(160deg, #c0392b, #7d1d14); color: #fff; border-color: #0d1119; }
+:root[data-theme="epoche"][data-epoch="90"] .magazine-name { color: #ffd34d; font-weight: 800; }
+:root[data-theme="epoche"][data-epoch="00"] .magazine { background: linear-gradient(#ffffff, #dfe9f6); border-color: #b6c4d6; }
+:root[data-theme="epoche"][data-epoch="10"] .magazine { border-width: 0 0 4px; border-color: var(--accent); }
