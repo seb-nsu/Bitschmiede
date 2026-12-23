@@ -926,3 +926,22 @@ ul.motivation { list-style: none; margin: 0.6rem 0; padding: 0; display: grid; g
 .wx { flex: none; }
 .yb-covers { list-style: none; padding: 0; margin: 0.4rem 0 0.8rem; display: flex; flex-wrap: wrap; gap: 0.8rem; }
 .yb-covers li { display: grid; justify-items: center; gap: 0.3rem; width: 96px; text-align: center; font-size: 0.8125rem; }
+
+/* UI-R20: Verträge und Auftragsangebote als Dokument mit Siegel (nur CSS). Im Kontrast-Modus bleibt die flache Karte. */
+:root:not([data-theme="kontrast"]) .vcard-contract,
+:root:not([data-theme="kontrast"]) .market-offers .vcard {
+  position: relative; border: 1px solid #d8cdb2; border-radius: 2px; color: #2b2418;
+  background: repeating-linear-gradient(0deg, transparent 0 23px, rgba(120, 100, 60, 0.08) 23px 24px), linear-gradient(#fbf6e8, #f3ead3);
+  box-shadow: 0 1px 0 #e6dcc3, 0 3px 8px rgba(0, 0, 0, 0.18); padding-right: 3.2rem;
+}
+:root:not([data-theme="kontrast"]) .vcard-contract::after,
+:root:not([data-theme="kontrast"]) .market-offers .vcard::after {
+  content: ""; position: absolute; right: 0.7rem; bottom: 0.7rem; width: 2rem; height: 2rem; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #d9534f 0 30%, #a52a24 31% 62%, #7d1d18 63%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 3px rgba(255, 255, 255, 0.12);
+}
+:root:not([data-theme="kontrast"]) .vcard-contract .muted,
+:root:not([data-theme="kontrast"]) .market-offers .vcard .muted { color: #6e6250; }
+:root:not([data-theme="kontrast"]) .vcard-contract button:not(.primary),
+:root:not([data-theme="kontrast"]) .market-offers .vcard button:not(.primary) { background: #fffaf0; color: #2b2418; border: 1px solid #cdbf9c; border-radius: 4px; }
+:root:not([data-theme="kontrast"]) .vcard-contract .icon-genre, :root:not([data-theme="kontrast"]) .market-offers .vcard .icon-genre { color: #7a4f00; }
