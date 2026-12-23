@@ -74,7 +74,7 @@ input, select { background: var(--panel); border: 1px solid var(--line); border-
 .topbar .lang { margin-left: auto; }
 .time { display: flex; gap: 0.25rem; }
 .time button { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 0.3rem 0.6rem; }
-.time button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.time button.on { background: var(--accent); color: var(--on-accent, #fff); border-color: var(--accent); }
 
 .layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .layout > .start { grid-column: 1 / -1; max-width: 560px; }
@@ -84,7 +84,7 @@ input, select { background: var(--panel); border: 1px solid var(--line); border-
 .start { display: grid; gap: 0.7rem; }
 .start label { display: grid; gap: 0.2rem; }
 
-button.primary { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 0.55rem 1.1rem; font-weight: 600; margin-top: 0.4rem; }
+button.primary { background: var(--accent); color: var(--on-accent, #fff); border: 0; border-radius: 8px; padding: 0.55rem 1.1rem; font-weight: 600; margin-top: 0.4rem; }
 button.linklike { background: none; border: 0; padding: 0; color: var(--accent); text-align: left; }
 
 .toasts { position: fixed; right: 16px; bottom: 4.5rem; z-index: 20; display: flex; flex-direction: column; gap: 0.5rem; max-width: min(380px, calc(100vw - 32px)); pointer-events: none; }
@@ -243,7 +243,7 @@ button.linklike { background: none; border: 0; padding: 0; color: var(--accent);
 .advanced label { display: inline-grid; gap: 0.2rem; margin: 0.4rem 1rem 0 0; }
 .tabs { display: flex; gap: 0.3rem; }
 .tabs button { border: 1px solid var(--line); background: var(--panel); border-radius: 8px 8px 0 0; padding: 0.4rem 0.9rem; position: relative; }
-.tabs button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.tabs button.on { background: var(--accent); color: var(--on-accent, #fff); border-color: var(--accent); }
 .dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--neg); }
 .months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.3rem; align-items: end; }
 .month { display: grid; gap: 0.15rem; text-align: center; min-width: 0; }
@@ -269,7 +269,7 @@ button.linklike { background: none; border: 0; padding: 0; color: var(--accent);
 .frame > .topbar { grid-area: top; }
 .sidebar { grid-area: side; display: grid; align-content: start; gap: 0.3rem; padding-top: 0.2rem; }
 .sidebar button { text-align: left; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 0.55rem 0.8rem; position: relative; }
-.sidebar button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.sidebar button.on { background: var(--accent); color: var(--on-accent, #fff); border-color: var(--accent); }
 .main { grid-area: main; display: grid; gap: 1rem; align-content: start; min-width: 0; }
 .rightcol { grid-area: right; display: grid; gap: 1rem; align-content: start; min-width: 0; }
 .footbar { grid-area: foot; position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 0.5rem 0; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 1rem; }
@@ -289,7 +289,7 @@ button.linklike { background: none; border: 0; padding: 0; color: var(--accent);
 .lamp-gruen { background: var(--pos); border-radius: 50%; }
 .lamp-gelb { background: #c99a1a; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .lamp-rot { background: var(--neg); }
-.stage { width: 100%; max-width: 680px; height: auto; display: block; }
+.stage { width: 100%; height: auto; display: block; }
 /* Kulisse je Epoche (S11 8.3): 80er Holz und Beige, 90er Grau, 2000er Hell, 2010er Glas, 2020er Pastell */
 .stage-floor { fill: #d9cbb3; }
 .stage-wall { fill: #c4b294; }
@@ -507,7 +507,7 @@ main .panel { overflow-x: auto; }
 .pulse-phase-tag { grid-column: 1 / -1; font-size: 0.85rem; font-weight: 700; color: #237a45; animation: feed-in 0.3s ease-out; }
 @keyframes pulse-up { 0% { opacity: 0; transform: translateY(4px); } 20% { opacity: 1; transform: none; } 100% { opacity: 0.35; } }
 .heads { display: inline-flex; gap: 0.2rem; flex-wrap: wrap; vertical-align: middle; }
-.head { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: inline-grid; place-items: center; font-size: 0.8125rem; font-weight: 700; background: var(--accent); color: #fff; }
+.head { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: inline-grid; place-items: center; font-size: 0.8125rem; font-weight: 700; background: var(--accent); color: var(--on-accent, #fff); }
 .head-more { background: var(--muted); }
 .pulse-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.6rem; margin: 0.8rem 0; }
 .pulse-card { text-align: left; display: flex; flex-direction: column; gap: 0.25rem; padding: 0.6rem 0.75rem; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); cursor: pointer; font: inherit; color: inherit; }
@@ -780,3 +780,82 @@ ul.motivation { list-style: none; margin: 0.6rem 0; padding: 0; display: grid; g
 .time-hint { font-size: 0.85rem; font-weight: 600; color: var(--accent); white-space: nowrap; }
 .stage-box { margin: 0.6rem 0 1rem; }
 .stage-box > summary { cursor: pointer; font-weight: 600; padding: 0.25rem 0; }
+
+/* UI-R24, UI-R70: Thema „epoche“. Die Hülle der Oberfläche folgt dem Jahrzehnt des Spielstands (data-epoch am <html>,
+   gesetzt in App.tsx): 80er Holz und Phosphorgrün, 90er Schiefer und Bernstein mit Kanten, 2000er Glanz, 2010er flach,
+   2020er Pastell. Nur Farben, Rahmen und Schatten; keine Bilddateien. Der doppelte Attribut-Selektor hebt die
+   Spezifität über die Dunkel-Regel für „wie das System“. Ohne Spielstand (Startbildschirm) gilt die 80er-Hülle. */
+:root[data-theme="epoche"][data-theme="epoche"] {
+  color-scheme: dark;
+  --bg: #241a12; --panel: #33261a; --text: #f3e6c9; --muted: #c2ab86; --line: #5c4630;
+  --accent: #8be078; --accent-soft: #2d3b22; --on-accent: #10240c;
+  --pos: #8be078; --pos-soft: #2d3b22; --neg: #ff9478; --neg-soft: #4a2a20; --neutral: #8a7a62;
+  --head: #8be078; --radius: 3px; --frame: #120c07;
+  --panel-border: 2px solid var(--frame); --panel-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+  --bar: linear-gradient(#3e2e1f, #2c2016);
+  --deco: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 9px), #241a12;
+}
+:root[data-theme="epoche"][data-epoch="90"][data-epoch] {
+  color-scheme: dark;
+  --bg: #141a26; --panel: #1f2737; --text: #e8e4d8; --muted: #9aa3b5; --line: #36415a;
+  --accent: #f2b134; --accent-soft: #3a3320; --on-accent: #1a1406;
+  --pos: #5fd39a; --pos-soft: #1f3b2f; --neg: #ff7a6b; --neg-soft: #4a2622; --neutral: #6c7488;
+  --head: #f2b134; --radius: 0; --frame: #0d1119;
+  --panel-border: 2px solid var(--frame); --panel-shadow: inset 1px 1px 0 #36415a, 4px 4px 0 rgba(0, 0, 0, 0.35);
+  --bar: linear-gradient(#232c3f, #1a2131);
+  --deco: radial-gradient(1200px 600px at 30% -10%, #26324a 0%, #141a26 60%) fixed;
+}
+:root[data-theme="epoche"][data-epoch="00"][data-epoch] {
+  color-scheme: light;
+  --bg: #e4ebf4; --panel: #ffffff; --text: #18222e; --muted: #56606f; --line: #c3cfdd;
+  --accent: #1f6fd6; --accent-soft: #dce8fa; --on-accent: #ffffff;
+  --pos: #1f7a4d; --pos-soft: #cfe9db; --neg: #b3362c; --neg-soft: #f4d3cf; --neutral: #8d98a6;
+  --head: #1f4f99; --radius: 10px; --frame: #b6c4d6;
+  --panel-border: 1px solid var(--frame); --panel-shadow: inset 0 1px 0 #ffffff, 0 2px 8px rgba(30, 60, 110, 0.16);
+  --bar: linear-gradient(#ffffff, #d6e2f1);
+  --deco: linear-gradient(#f6f9fc, #dbe5f1) fixed;
+}
+:root[data-theme="epoche"][data-epoch="10"][data-epoch] {
+  color-scheme: light;
+  --bg: #eef1f3; --panel: #ffffff; --text: #1b1e21; --muted: #5d656e; --line: #dfe3e7;
+  --accent: #d9481f; --accent-soft: #fbe3da; --on-accent: #ffffff;
+  --pos: #1f7a4d; --pos-soft: #d4eedf; --neg: #b3362c; --neg-soft: #f6d6d1; --neutral: #9aa1a8;
+  --head: #1b1e21; --radius: 2px; --frame: #dfe3e7;
+  --panel-border: 1px solid var(--frame); --panel-shadow: none;
+  --bar: #ffffff;
+  --deco: #eef1f3;
+}
+:root[data-theme="epoche"][data-epoch="20"][data-epoch] {
+  color-scheme: light;
+  --bg: #f3eff8; --panel: #fffdfe; --text: #2a2338; --muted: #675e78; --line: #e3dcef;
+  --accent: #6b4fd0; --accent-soft: #ebe5fb; --on-accent: #ffffff;
+  --pos: #23805a; --pos-soft: #d5f0e4; --neg: #b8384a; --neg-soft: #f7d8de; --neutral: #a49cb4;
+  --head: #4b3796; --radius: 16px; --frame: #e3dcef;
+  --panel-border: 1px solid var(--frame); --panel-shadow: 0 6px 20px rgba(107, 79, 208, 0.1);
+  --bar: rgba(255, 253, 254, 0.85);
+  --deco: linear-gradient(135deg, #f6eefa, #eaf5f4) fixed;
+}
+:root[data-theme="epoche"] body { background: var(--deco, var(--bg)); }
+:root[data-theme="epoche"] .panel { border: var(--panel-border); border-radius: var(--radius); box-shadow: var(--panel-shadow); }
+:root[data-theme="epoche"] .panel h2 { color: var(--head); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.95rem; }
+:root[data-theme="epoche"] .topbar { background: var(--bar); margin: 0 -16px 1rem; padding: 0.6rem 16px; border-bottom: var(--panel-border); }
+:root[data-theme="epoche"] .topbar h1 { color: var(--head); }
+:root[data-theme="epoche"] .topbar .date, :root[data-theme="epoche"] .money strong {
+  font-family: "Kenney Future", system-ui, sans-serif; font-weight: 400; letter-spacing: 0.03em;
+}
+:root[data-theme="epoche"] .money strong:not(.wf-neg) { color: var(--pos); }
+:root[data-theme="epoche"] .sidebar button, :root[data-theme="epoche"] .time button, :root[data-theme="epoche"] .topbar-btn {
+  border-radius: var(--radius); border-color: var(--line);
+}
+:root[data-theme="epoche"] .sidebar button:not(.on) { background: var(--panel); box-shadow: var(--panel-shadow); }
+:root[data-theme="epoche"] .footbar { background: var(--bar); border-top: var(--panel-border); }
+:root[data-theme="epoche"] .tile { border-radius: var(--radius); }
+
+/* UI-R70: In der Zentrale füllt die Bühne die Breite; die Kennzahlen hängen als Leiste darunter. */
+.zentrale > .stage-box { margin: 0 0 0; }
+.zentrale > .stage-box + .tiles { margin-top: 0; }
+:root[data-theme="epoche"] .zentrale > .stage-box[open] + .tiles { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0; background: color-mix(in srgb, var(--accent) 8%, var(--panel)); border: var(--panel-border); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); }
+:root[data-theme="epoche"] .zentrale > .stage-box[open] + .tiles .tile { border: 0; border-right: 1px solid var(--line); border-radius: 0; background: transparent; }
+:root[data-theme="epoche"] .zentrale > .stage-box[open] + .tiles .tile:last-child { border-right: 0; }
+:root[data-theme="epoche"] .zentrale .tile-title { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.8125rem; }
+:root[data-theme="epoche"] .zentrale .stage { border-radius: var(--radius) var(--radius) 0 0; }

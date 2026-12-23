@@ -4,6 +4,7 @@ import type { Speed } from "../worker/protocol";
 import type { ContractGameOfferView, ViewModel } from "../sim/view/view";
 import { useSim } from "./useSim";
 import { fmtMoney, fmtMoneyFull } from "./format";
+import { useCountUp } from "./countUp";
 import { applyDisplay, type DisplayPrefs, FONT_SCALES, loadDisplay, saveDisplay, UI_SCALES } from "./display";
 import { initialLang, makeT, rememberLang, type Lang, type T } from "./texts";
 import { loadPrefs, play, savePrefs, soundForEvent, soundForLog, type AudioPrefs } from "./audio";
@@ -152,7 +153,7 @@ function DisplaySettings({ display, setDisplay, t }: { display: DisplayPrefs; se
   return (
     <fieldset className="settings-section">
       <legend>{t("display.title")}</legend>
-      {pick("theme", ["system", "hell", "dunkel", "kontrast"] as const, (o) => t(`display.theme.${o}`))}
+      {pick("theme", ["epoche", "system", "hell", "dunkel", "kontrast"] as const, (o) => t(`display.theme.${o}`))}
       {pick("uiScale", UI_SCALES, (o) => `${o} %`)}
       {pick("fontScale", FONT_SCALES, (o) => `${o} %`)}
       {pick("motion", ["system", "reduziert", "voll"] as const, (o) => t(`display.motion.${o}`))}
@@ -288,6 +289,8 @@ export function App() {
     : sim.pauseReason === "awards" || view.stage.props.hit ? "festlich"
     : view.stage.props.crunch || sim.pauseReason === "insolvency" || view.events.some((e) => e.kind === "kritischerBug") ? "angespannt" : "ruhig";
   const epoch = view?.stage.epoch ?? "80";
+  // UI-R24: Die Hülle der Oberfläche folgt der Epoche (Thema „epoche“, Regeln in styles.css).
+  useEffect(() => { document.documentElement.dataset.epoch = epoch; }, [epoch]);
   useEffect(() => {
     if (!view) return;
     const base = prefs.muted ? 0 : prefs.master;
@@ -363,7 +366,7 @@ export function App() {
         <div><h1>{t("app.title")}</h1><span className="muted small">{t(`office.${view.office.id}`)} · {t("header.people", { n: view.people.length })}</span></div>
         <div className="date" aria-live="polite">{dateLabel}</div>
         <div className="money">
-          {t("money.cash")}: <strong className={view.moneyCent < 0 ? "wf-neg" : ""} title={fmtMoneyFull(view.moneyCent, lang)}>{fmtMoney(view.moneyCent, lang)}</strong>
+          {t("money.cash")}: <CountMoney cent={view.moneyCent} lang={lang} />
           <span className={trend >= 0 ? "wf-pos" : "wf-neg"} aria-label={t(trend >= 0 ? "header.up" : "header.down")}> {trend >= 0 ? "▲" : "▼"}</span>
           {view.finance.insolvencyMonths > 0 && (
             <span className="badge badge-umstritten"> {t("finance.insolvencyShort", { n: view.finance.insolvencyMonths, max: view.finance.toleranceMonths })}</span>
@@ -499,4 +502,10 @@ export function App() {
       {reveal && <ReleaseReveal product={reveal} knowledge={view.knowledge} onClose={sim.clearReveal} t={t} lang={lang} releasedCount={view.products.length} />}
     </div>
   );
+}
+
+/** Kassenstand in der Kopfzeile; zählt bei Änderungen hoch (UI-R52). Der Tooltip nennt immer den genauen Endwert. */
+function CountMoney({ cent, lang }: { cent: number; lang: Lang }) {
+  const shown = useCountUp(cent);
+  return <strong className={cent < 0 ? "wf-neg" : ""} title={fmtMoneyFull(cent, lang)}>{fmtMoney(shown, lang)}</strong>;
 }

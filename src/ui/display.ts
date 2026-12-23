@@ -2,11 +2,11 @@
 // Spielstand. Gesetzt wird über Attribute am <html>-Element; die Regeln stehen in styles.css.
 import { setNumberMode } from "./format";
 
-export type ThemeSetting = "system" | "hell" | "dunkel" | "kontrast";
+export type ThemeSetting = "epoche" | "system" | "hell" | "dunkel" | "kontrast";
 export type MotionSetting = "system" | "reduziert" | "voll";
 
 export interface DisplayPrefs {
-  /** ZIE-R42: hell, dunkel, hoher Kontrast; „system“ folgt dem Betriebssystem. */
+  /** ZIE-R42: hell, dunkel, hoher Kontrast; „system“ folgt dem Betriebssystem; „epoche“ kleidet die Oberfläche je Jahrzehnt ein (UI-R24). */
   theme: ThemeSetting;
   /** UI-R61: Skalierung der ganzen Oberfläche in Prozent (75–200). */
   uiScale: number;
@@ -24,7 +24,7 @@ export interface DisplayPrefs {
 }
 
 export const DEFAULT_DISPLAY: DisplayPrefs = {
-  theme: "system", uiScale: 100, fontScale: 100, motion: "system", colorblind: false, numbers: "voll", mentorMuted: false, bubblesMuted: false,
+  theme: "epoche", uiScale: 100, fontScale: 100, motion: "system", colorblind: false, numbers: "voll", mentorMuted: false, bubblesMuted: false,
 };
 
 export const UI_SCALES = [75, 90, 100, 110, 125, 150, 175, 200];
