@@ -10,6 +10,7 @@ import { BugCurve } from "../viz";
 import { ReleasePackageDialog } from "./ReleasePackage";
 import { Heads, PulseBar } from "./Pulse";
 import { Icon } from "../icons";
+import { GameCover } from "../cover";
 import { PublisherBlock } from "./Negotiation";
 
 const BUDGET_STEPS = [0, 100, 200, 300, 500, 800, 1000, 1500];
@@ -28,7 +29,8 @@ export function ProjectCard({ project, view, sim, t, lang, onSteer }: { project:
   const [packageOpen, setPackageOpen] = useState(false);
   return (
     <article className="vcard" aria-labelledby={`p${project.id}`}>
-      <header className="vcard-head">
+      <header className="vcard-head vcard-head-cover">
+        <GameCover id={project.id} title={project.title} genre={project.genre} theme={project.theme} epoch={view.stage.epoch} width={64} />
         <h3 id={`p${project.id}`}>{project.title}</h3>
         <span className="muted small"><Icon kind="genre" id={project.genre} /> {t(`genre.${project.genre}`)}{project.subgenre ? ` (${t(`subgenre.${project.subgenre}`)})` : ""} · <Icon kind="theme" id={project.theme} /> {t(`theme.${project.theme}`)} · {t(`scope.${project.scope}`)} · {t(`audience.${project.audience}`)}</span>
       </header>

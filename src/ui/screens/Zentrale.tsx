@@ -280,8 +280,10 @@ export function Zentrale({ view, sim, t, lang, onOpenProjects }: { view: ViewMod
   const last = view.products[0];
   const lead = view.catalog.platforms[0];
   return (
-    <section className="panel" aria-labelledby="zentrale-title">
+    <section className="panel zentrale" aria-labelledby="zentrale-title">
       <h2 id="zentrale-title">{t("view.zentrale")}</h2>
+      {/* UI-R70: Die Bühne steht oben, die Kennzahlen als Leiste direkt darunter. */}
+      <StageBox t={t}><Stage view={view} t={t} onOpenProjects={onOpenProjects} /></StageBox>
       <div className="tiles">
         <Tile t={t} title={t("tile.cash")} value={fmtMoney(view.moneyCent, lang)} light={cash}
           line={f.insolvencyMonths > 0 ? t("finance.insolvencyShort", { n: f.insolvencyMonths, max: f.toleranceMonths }) : t("tile.cashLine", { n: Math.max(0, weeksLeft) })} />
@@ -298,9 +300,8 @@ export function Zentrale({ view, sim, t, lang, onOpenProjects }: { view: ViewMod
             line={t("form.base", { n: (Math.round(lead.base / 100000) / 10).toLocaleString(lang === "de" ? "de-DE" : "en-US") })} />
         )}
       </div>
-      <MotivationBox view={view} sim={sim} t={t} lang={lang} />
       <ProjectPulseList view={view} t={t} onOpen={onOpenProjects} />
-      <StageBox t={t}><Stage view={view} t={t} onOpenProjects={onOpenProjects} /></StageBox>
+      <MotivationBox view={view} sim={sim} t={t} lang={lang} />
       <Roadmap view={view} t={t} />
     </section>
   );

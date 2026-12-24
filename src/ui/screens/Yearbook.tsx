@@ -3,6 +3,7 @@ import type { ViewModel } from "../../sim/view/view";
 import { fmtMoney, fmtScore } from "../format";
 import type { Lang, T } from "../texts";
 import { logText } from "./Focus";
+import { epochOfYear, GameCover } from "../cover";
 
 export function YearbookDialog({ view, t, lang, onClose }: { view: ViewModel; t: T; lang: Lang; onClose: () => void }) {
   const y = view.yearbook;
@@ -15,7 +16,18 @@ export function YearbookDialog({ view, t, lang, onClose }: { view: ViewModel; t:
         <h2 id="yb-title">{t("yearbook.title", { year: y.year })}</h2>
         <h3>{t("yearbook.releases")}</h3>
         {y.releases.length === 0 ? <p className="muted">{t("yearbook.none")}</p> : (
-          <ul className="log">{y.releases.map((r, i) => <li key={i}>{r.title} · {fmtScore(r.scoreBp, lang)}</li>)}</ul>
+          <ul className="yb-covers">
+            {y.releases.map((r, i) => {
+              // UI-R20: Cover aus dem Produkt gleichen Titels; ohne Treffer nur die Textzeile.
+              const prod = view.products.find((p) => p.title === r.title);
+              return (
+                <li key={i}>
+                  {prod && <GameCover id={prod.id} title={prod.title} genre={prod.genre} theme={prod.theme} epoch={epochOfYear(y.year)} width={72} />}
+                  <span>{r.title} · <strong>{fmtScore(r.scoreBp, lang)}</strong></span>
+                </li>
+              );
+            })}
+          </ul>
         )}
         {best && <p>{t("yearbook.best", { title: best.title, score: fmtScore(best.scoreBp, lang) })}</p>}
         <table className="products finance-table">

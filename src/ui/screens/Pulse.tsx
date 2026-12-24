@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ProjectView, ViewModel } from "../../sim/view/view";
 import type { T } from "../texts";
 import { Icon } from "../icons";
+import { GameCover } from "../cover";
 
 const FLASH_MS = 1800;
 
@@ -68,9 +69,12 @@ export function ProjectPulseList({ view, t, onOpen }: { view: ViewModel; t: T; o
     <div className="pulse-list">
       {view.active.map((p) => (
         <button key={p.id} type="button" className="pulse-card" onClick={onOpen}>
-          <span className="pulse-title"><Icon kind="genre" id={p.genre} /> <strong>{p.title}</strong> <span className="muted small">{t(`phase.${p.phase}`)}{p.remainingWeeks !== null && p.status === "laeuft" ? ` · ${t("project.remaining", { n: p.remainingWeeks })}` : ""}</span></span>
-          <PulseBar project={p} t={t} />
-          <Heads ids={p.people} view={view} />
+          <GameCover id={p.id} title={p.title} genre={p.genre} theme={p.theme} epoch={view.stage.epoch} width={48} />
+          <span className="pulse-body">
+            <span className="pulse-title"><Icon kind="genre" id={p.genre} /> <strong>{p.title}</strong> <span className="muted small">{t(`phase.${p.phase}`)}{p.remainingWeeks !== null && p.status === "laeuft" ? ` · ${t("project.remaining", { n: p.remainingWeeks })}` : ""}</span></span>
+            <PulseBar project={p} t={t} />
+            <Heads ids={p.people} view={view} />
+          </span>
         </button>
       ))}
     </div>

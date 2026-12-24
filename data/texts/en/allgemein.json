@@ -226,6 +226,7 @@
   "save.modFallback": "Some genres, themes, platforms or cards from a missing mod were replaced.",
   "display.title": "Display and accessibility",
   "display.theme": "Theme",
+  "display.theme.epoche": "by decade",
   "display.theme.system": "same as system",
   "display.theme.hell": "light",
   "display.theme.dunkel": "dark",

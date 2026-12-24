@@ -226,6 +226,7 @@
   "save.modFallback": "Einige Genres, Themen, Plattformen oder Karten aus einer fehlenden Mod wurden ersetzt.",
   "display.title": "Darstellung und Barrierefreiheit",
   "display.theme": "Thema",
+  "display.theme.epoche": "je nach Jahrzehnt",
   "display.theme.system": "wie das System",
   "display.theme.hell": "hell",
   "display.theme.dunkel": "dunkel",
