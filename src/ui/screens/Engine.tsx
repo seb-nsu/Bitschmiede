@@ -73,7 +73,7 @@ export function EngineWorkshop({ view, sim, t, lang }: { view: ViewModel; sim: S
         <PlanEditor key={`${e.plan.researchBp}-${e.plan.maintenanceBp}`} view={view} sim={sim} t={t} />
         {/* UI-R21: Technik = Platine. Module als Chips, Stufe auf dem Chip, Lampe für den Abstand zum Stand der Technik,
             Balken für technische Schuld. Die Tabelle darunter bleibt die genaue Ansicht (UI-R23). */}
-        <ul className="board" aria-label={t("engine.col.module")}>
+        <ul className="pcb" aria-label={t("engine.col.module")}>
           {e.modules.map((m) => (
             <li key={m.module} className={`chip${m.level < m.art ? " chip-behind" : ""}${m.debtBp >= 8000 ? " chip-debt" : ""}`}
               title={t("engine.levelOf", { level: m.level, art: m.art, max: m.max })}>
