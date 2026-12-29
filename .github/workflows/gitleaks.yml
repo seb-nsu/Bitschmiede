@@ -1,0 +1,46 @@
+# Scans the whole git history for leaked secrets with gitleaks.
+# The binary is downloaded from the official release and checked against a fixed SHA-256 before it runs.
+# A finding prints only file and commit, never the secret itself. History is never rewritten here:
+# a leaked key gets revoked and replaced, not hidden.
+name: Gitleaks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GITLEAKS_VERSION: "8.30.1"
+  # From gitleaks_8.30.1_checksums.txt of the official release; update together with the version.
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks (checksum verified)
+        run: |
+          file="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$file" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$file"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$file" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP" gitleaks
+      - name: Scan full history
+        run: |
+          set +e
+          "$RUNNER_TEMP/gitleaks" git . --no-banner --redact=100 --log-level=warn --log-opts="--all" \
+            --report-format=json --report-path="$RUNNER_TEMP/gitleaks.json"
+          code=$?
+          set -e
+          if [ "$code" -eq 0 ]; then echo "No leaks found."; exit 0; fi
+          if [ ! -s "$RUNNER_TEMP/gitleaks.json" ]; then echo "gitleaks failed with exit code $code"; exit "$code"; fi
+          echo "Possible secrets found (file and commit only):"
+          jq -r '.[] | "- \(.File) in commit \(.Commit)"' "$RUNNER_TEMP/gitleaks.json" | sort -u
+          exit 1
