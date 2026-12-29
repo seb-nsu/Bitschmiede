@@ -248,5 +248,13 @@
   "view.konzern": "Börse und Konzern",
   "start.profile": "Startprofil",
   "start.profile.studio": "Studio (Garage)",
-  "start.profile.publisher": "Publisher: viel Kapital, zwei Partnerstudios, Spiele anderer verlegen"
+  "start.profile.publisher": "Publisher: viel Kapital, zwei Partnerstudios, Spiele anderer verlegen",
+  "app.dismiss": "Hinweis schließen",
+  "busy.start": "Die Spielwelt wird aufgebaut …",
+  "busy.load": "Spielstand wird geladen …",
+  "busy.slow": "Das dauert länger als üblich. Deine Eingaben bleiben erhalten; du kannst weiter warten oder die Seite neu laden.",
+  "save.listLoading": "Spielstände werden gelesen …",
+  "start.seed.error": "Der Seed braucht genau 16 Zeichen aus 0–9 und a–f.",
+  "start.year.error": "Bitte ein ganzes Jahr von {from} bis {to} eingeben.",
+  "start.endYear.error": "Das Endjahr muss ein ganzes Jahr von {from} bis {to} sein."
 }

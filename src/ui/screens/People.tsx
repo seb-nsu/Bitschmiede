@@ -120,6 +120,13 @@ export function PeopleList({ view, sim, t, lang }: { view: ViewModel; sim: Sim; 
           )}
         </div>
       )}
+      {/* Prüfung Oberfläche 29.12.2026: Filter ohne Treffer nennt die Suche und bietet das Zurücksetzen an. */}
+      {visible.length === 0 && view.people.length > 0 && (
+        <p className="small muted" role="status">
+          {query.trim() !== "" ? t("people.noMatchQuery", { query: query.trim() }) : t("people.noMatch")}{" "}
+          <button type="button" className="linklike" onClick={() => { setQuery(""); setArea("alle"); setWhere("alle"); setMinStrength(0); }}>{t("people.resetFilters")}</button>
+        </p>
+      )}
       <ul className="team-list">
         {visible.map((p) => {
           const onContract = p.assignment?.kind === "contract";

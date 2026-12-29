@@ -967,3 +967,12 @@ ul.motivation { list-style: none; margin: 0.6rem 0; padding: 0; display: grid; g
 .brand-tree-title { max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .brand-tree-score { font-size: 0.8125rem; color: var(--accent); }
 .brand-tree { width: max-content; max-width: 100%; }
+
+/* Prüfung Oberfläche 29.12.2026: Feldfehler nach dem Verlassen des Feldes, Zustand „lädt“, Fehler auf dem Startbildschirm. */
+.field-error { color: var(--neg); margin: 0.2rem 0 0.4rem; }
+input[aria-invalid="true"] { border-color: var(--neg); outline-color: var(--neg); }
+.busy-line { margin-top: 0.6rem; }
+.busy-dot { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--accent); animation: busy-pulse 1.2s ease-in-out infinite; }
+@keyframes busy-pulse { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .busy-dot { animation: none; } }
+.start-error { max-width: 40rem; margin: 0 auto 0.8rem; }

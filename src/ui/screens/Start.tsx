@@ -4,6 +4,7 @@ import type { Area, DecisionDensity, EndMode, GuideMode, PressRandom, SpaceSetti
 import type { NewGameSettings } from "../../sim/game";
 import type { T } from "../texts";
 import type { ScenarioInfo } from "../useSim";
+import { BusyLine } from "../Busy";
 
 const AREAS: Area[] = ["gameplay", "grafik", "sound", "story", "technik"];
 
@@ -14,10 +15,13 @@ function randomSeed(): string {
   return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export function StartScreen({ onStart, onLoad, presets, goals, scenarios, startYears, t }: {
+export function StartScreen({ onStart, onLoad, presets, goals, scenarios, startYears, busy = null, t }: {
   onStart: (s: NewGameSettings, seed: string) => void; onLoad: () => void; presets: string[]; goals: string[]; scenarios: ScenarioInfo[]; t: T;
-  startYears: { range: [number, number]; quick: number[] };
+  startYears: { range: [number, number]; quick: number[] }; busy?: "start" | "load" | null;
 }) {
+  // Prüfung Oberfläche 29.12.2026: Feldfehler erst nach dem Verlassen des Feldes; danach verschwinden sie sofort beim Korrigieren.
+  const [touched, setTouched] = useState<{ seed?: boolean; startYear?: boolean; endYear?: boolean }>({});
+  const touch = (k: keyof typeof touched) => () => setTouched((x) => (x[k] ? x : { ...x, [k]: true }));
   const [seed, setSeed] = useState(randomSeed);
   // Etappe 6c.11: Einstiegsart; geführt zeigt nur das Nötigste und spielt auf „Leicht“.
   const [guide, setGuide] = useState<GuideMode>("gefuehrt");
@@ -93,11 +97,13 @@ export function StartScreen({ onStart, onLoad, presets, goals, scenarios, startY
       {!chosen && (
         <fieldset className="start-year">
           <legend>{t("start.year")}</legend>
-          <input type="number" min={startYears.range[0]} max={startYears.range[1]} value={startYear} aria-invalid={!yearValid}
-            onChange={(e) => setStartYear(Number(e.target.value))} />{" "}
+          <input type="number" min={startYears.range[0]} max={startYears.range[1]} value={startYear} aria-invalid={touched.startYear && !yearValid}
+            aria-describedby={touched.startYear && !yearValid ? "start-year-error" : undefined}
+            onChange={(e) => setStartYear(Number(e.target.value))} onBlur={touch("startYear")} />{" "}
           {startYears.quick.map((y) => (
             <button key={y} type="button" className={startYear === y ? "on" : ""} aria-pressed={startYear === y} onClick={() => setStartYear(y)}>{y}</button>
           ))}
+          {touched.startYear && !yearValid && <p id="start-year-error" className="small field-error" role="alert">{t("start.year.error", { from: startYears.range[0], to: startYears.range[1] })}</p>}
           <p className="small muted">{t("start.year.hint", { from: startYears.range[0], to: startYears.range[1] })}</p>
         </fieldset>
       )}
@@ -112,8 +118,10 @@ export function StartScreen({ onStart, onLoad, presets, goals, scenarios, startY
       )}
       <label>
         {t("app.seed")}
-        <input value={seed} onChange={(e) => setSeed(e.target.value.toLowerCase())} maxLength={16} className="mono" aria-invalid={!valid} />
+        <input value={seed} onChange={(e) => setSeed(e.target.value.toLowerCase())} onBlur={touch("seed")} maxLength={16} className="mono"
+          aria-invalid={touched.seed && !valid} aria-describedby={touched.seed && !valid ? "seed-error" : undefined} />
       </label>
+      {touched.seed && !valid && <p id="seed-error" className="small field-error" role="alert">{t("start.seed.error")}</p>}
       <details className="advanced">
         <summary>{t("start.advanced")}</summary>
         <label>
@@ -143,8 +151,12 @@ export function StartScreen({ onStart, onLoad, presets, goals, scenarios, startY
         {!chosen && endMode === "endjahr" && (
           <label>
             {t("start.endYear")}
-            <input type="number" min={2000} max={2100} value={endYear} onChange={(e) => setEndYear(Number(e.target.value))} aria-invalid={!endYearValid} />
+            <input type="number" min={2000} max={2100} value={endYear} onChange={(e) => setEndYear(Number(e.target.value))} onBlur={touch("endYear")}
+              aria-invalid={touched.endYear && !endYearValid} aria-describedby={touched.endYear && !endYearValid ? "end-year-error" : undefined} />
           </label>
+        )}
+        {!chosen && endMode === "endjahr" && touched.endYear && !endYearValid && (
+          <p id="end-year-error" className="small field-error" role="alert">{t("start.endYear.error", { from: Math.max(2000, startYear + 1), to: 2100 })}</p>
         )}
         <p className="small muted">{t("start.noLock")}</p>
         <label className="check">
@@ -155,9 +167,10 @@ export function StartScreen({ onStart, onLoad, presets, goals, scenarios, startY
       </details>
       </>}
       <div className="start-actions">
-        <button type="button" className="primary" disabled={!valid || (!guided && (!endYearValid || (!chosen && !yearValid)))} onClick={onStartClick}>{t("app.start")}</button>
-        <button type="button" onClick={onLoad}>{t("save.openLoad")}</button>
+        <button type="button" className="primary" disabled={busy !== null || !valid || (!guided && (!endYearValid || (!chosen && !yearValid)))} onClick={onStartClick}>{t("app.start")}</button>
+        <button type="button" disabled={busy !== null} onClick={onLoad}>{t("save.openLoad")}</button>
       </div>
+      {busy && <BusyLine kind={busy} t={t} />}
     </section>
   );
 }

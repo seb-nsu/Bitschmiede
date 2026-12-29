@@ -15,6 +15,8 @@ export interface Sim {
   speed: Speed;
   pauseReason: PauseReason | null;
   error: string | null;
+  /** Prüfung Oberfläche 29.12.2026: Neues Spiel oder Laden läuft, bis der Worker antwortet (Zustand „lädt“). */
+  busy: "start" | "load" | null;
   /** Projekt-IDs frischer Releases, deren Enthüllung noch nicht gezeigt wurde (KRN-R35: nacheinander). */
   revealQueue: number[];
   start(seed: string, settings: NewGameSettings): void;
@@ -37,6 +39,8 @@ export interface Sim {
   reset(save?: boolean): void;
   /** Spielstände (TEC-R40 ff.). */
   slots: SlotInfo[];
+  /** false, bis der Worker die Liste der Spielstände einmal geschickt hat (lädt statt leer). */
+  slotsLoaded: boolean;
   notice: { key: string; params?: Record<string, string> } | null;
   clearNotice(): void;
   save(slot: string): void;
@@ -60,6 +64,8 @@ export function useSim(): Sim {
   const [error, setError] = useState<string | null>(null);
   const [revealQueue, setRevealQueue] = useState<number[]>([]);
   const [slots, setSlots] = useState<SlotInfo[]>([]);
+  const [slotsLoaded, setSlotsLoaded] = useState(false);
+  const [busy, setBusy] = useState<Sim["busy"]>(null);
   const [startYears, setStartYears] = useState<{ range: [number, number]; quick: number[] }>({ range: [1980, 1980], quick: [1980] });
   const [presets, setPresets] = useState<string[]>([]);
   const [goals, setGoals] = useState<string[]>([]);
@@ -74,6 +80,7 @@ export function useSim(): Sim {
       const msg = ev.data;
       switch (msg.type) {
         case "delta":
+          setBusy(null);
           setView(msg.view);
           setSpeed(msg.speed);
           if (msg.speed !== "pause") setPauseReason(null);
@@ -90,10 +97,12 @@ export function useSim(): Sim {
           queries.current.delete(msg.id);
           break;
         case "error":
+          setBusy(null);
           setError(msg.code);
           break;
         case "saves":
           setSlots(msg.slots);
+          setSlotsLoaded(true);
           break;
         case "yearbook":
           setYearbookYear(msg.year);
@@ -112,6 +121,7 @@ export function useSim(): Sim {
           setNotice({ key: "save.done", params: { slot: msg.slot } });
           break;
         case "loaded":
+          setBusy(null);
           setRevealQueue([]);
           setNotice(msg.warnings.length > 0 ? { key: msg.warnings[0]! } : { key: "save.loaded" });
           break;
@@ -142,8 +152,8 @@ export function useSim(): Sim {
   const send = useCallback((msg: ToWorker) => worker.current?.postMessage(msg), []);
 
   return {
-    view, speed, pauseReason, error, revealQueue,
-    start: useCallback((seed, settings) => send({ type: "start", seed, settings }), [send]),
+    view, speed, pauseReason, error, revealQueue, busy,
+    start: useCallback((seed, settings) => { setError(null); setBusy("start"); send({ type: "start", seed, settings }); }, [send]),
     input: useCallback((input) => send({ type: "input", input }), [send]),
     time: useCallback((s) => send({ type: "time", speed: s }), [send]),
     pauseMode: useCallback((all) => send({ type: "pauseMode", all }), [send]),
@@ -154,7 +164,7 @@ export function useSim(): Sim {
     }), [send]),
     clearReveal: useCallback(() => setRevealQueue((q) => q.slice(1)), []),
     clearError: useCallback(() => setError(null), []),
-    slots, notice, presets, goals, scenarios, startYears, yearbookYear,
+    slots, slotsLoaded, notice, presets, goals, scenarios, startYears, yearbookYear,
     clearYearbook: useCallback(() => setYearbookYear(null), []),
     reset: useCallback((save?: boolean) => {
       send({ type: "close", save: save === true });
@@ -164,11 +174,11 @@ export function useSim(): Sim {
     }, [send]),
     clearNotice: useCallback(() => setNotice(null), []),
     save: useCallback((slot) => send({ type: "save", slot }), [send]),
-    load: useCallback((slot) => send({ type: "load", slot }), [send]),
+    load: useCallback((slot) => { setError(null); setBusy("load"); send({ type: "load", slot }); }, [send]),
     listSaves: useCallback(() => send({ type: "listSaves" }), [send]),
     deleteSave: useCallback((slot) => send({ type: "deleteSave", slot }), [send]),
     exportSave: useCallback((slot) => send({ type: "exportSave", slot }), [send]),
-    importSave: useCallback((bytes) => send({ type: "importSave", bytes }), [send]),
+    importSave: useCallback((bytes) => { setError(null); setBusy("load"); send({ type: "importSave", bytes }); }, [send]),
     setMods: useCallback((list) => send({ type: "mods", mods: list }), [send]),
     mods,
   };
