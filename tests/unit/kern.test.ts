@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { ESLint } from "eslint";
 import { dateOf, isFirstWeekOfMonth, weeksInMonth } from "../../src/sim/calendar";
 import { stream, initialRngState } from "../../src/sim/rng";
@@ -88,9 +88,9 @@ describe("Welt und Spielstand", () => {
     expect(JSON.parse(JSON.stringify(s))).toEqual(s);
   });
 
-  it("TEC-R80 alle Kernwerte sind sichere ganze Zahlen (Eigenschaftstest)", () => {
+  it("TEC-R80 alle Kernwerte sind sichere ganze Zahlen (Eigenschaftstest)", async () => {
     const data = testData();
-    fc.assert(fc.property(fc.stringMatching(/^[0-9a-f]{16}$/), fc.constantFrom("klein", "mittel"), (seed, scope) => {
+    await fc.assert(fc.property(fc.stringMatching(/^[0-9a-f]{16}$/), fc.constantFrom("klein", "mittel"), (seed, scope) => {
       const features = scope === "klein" ? input().features : ["grosseSprites", "levelVielfalt", "titelmelodie", "dialoge", "gegnerKi"];
       // Genug Geld, damit kein Seed vor dem Release insolvent wird (die Hardware altert ab dem zweiten Jahr, FRM-R29).
       const g = newGame(data, seed);
