@@ -15,7 +15,7 @@ Dateipfade unter `data/` in den Specs (z. B. `data/dev/quality.json`) liegen im 
 
 ## Arbeite nur an der aktuellen Etappe
 
-Aktuelle Etappe: **Abschluss 1.0** (Gesamtbild: `docs/ROADMAP.md`). Etappe 1 „Kern“, 2 „Engines“, 3 „KI und Lizenzen“, 4 „Marketing und Release“, 4b „Spielgefühl“, 5 „Live-Betrieb“, 6a „Ausbau I“, 6b „Ausbau II“ und 6c „Entwicklung ausbauen“ (`docs/UMSETZUNGSPLAN-Etappe-1.md` bis `-6c.md`) sind gebaut; der Spieltest mit zwei Personen (`docs/SPIELTEST-Etappe-4b.md`) steht noch aus. Etappe 0 und 0b (`docs/STARTAUFTRAG-Etappe-0.md`, `docs/design/Konzept-Prototyp-0b.md`) sind abgeschlossen. Baue nichts aus späteren Etappen vor, auch wenn es in der Spezifikation steht. Etappenplan: Design-Dokument, Abschnitt „Etappenplan“, und S12 Abschnitt 6.
+Aktuelle Etappe: **Abschluss 1.0** (Gesamtbild: `docs/ROADMAP.md`). Etappe 1 „Kern“, 2 „Engines“, 3 „KI und Lizenzen“, 4 „Marketing und Release“, 4b „Spielgefühl“, 5 „Live-Betrieb“, 6a „Ausbau I“, 6b „Ausbau II“ und 6c „Entwicklung ausbauen“ (`docs/UMSETZUNGSPLAN-Etappe-1.md` bis `-6c.md`) sind gebaut; der Spieltest mit zwei Personen (`docs/SPIELTEST-1.0.md`, ersetzt den Plan aus 4b) steht noch aus. Etappe 0 und 0b (`docs/STARTAUFTRAG-Etappe-0.md`, `docs/design/Konzept-Prototyp-0b.md`) sind abgeschlossen. Baue nichts aus späteren Etappen vor, auch wenn es in der Spezifikation steht. Etappenplan: Design-Dokument, Abschnitt „Etappenplan“, und S12 Abschnitt 6.
 
 ## Architektur (S12)
 
