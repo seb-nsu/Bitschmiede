@@ -22,7 +22,8 @@
     "world": "tsx tools/world.ts",
     "mod:pack": "tsx tools/modpack.ts",
     "playsave": "tsx tools/playsave.ts",
-    "ui:smoke": "node tools/ui-smoke.cjs"
+    "ui:smoke": "node tools/ui-smoke.cjs",
+    "mutants": "tsx tools/mutants.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

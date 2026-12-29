@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { tick } from "../../src/sim/tick";
 import { newGame } from "../../src/sim/game";
-import { anchorValue, creditLimit, ledgerNow, monthlyRent, quarterlyTax, weeklyRent } from "../../src/sim/systems/finanzen";
+import { anchorValue, creditLimit, ledgerNow, minScore, monthlyRent, quarterlyTax, weeklyRent } from "../../src/sim/systems/finanzen";
 import { maxPersonsNow, validateMove } from "../../src/sim/systems/firma";
 import { computeScore } from "../../src/sim/systems/produkte/score";
 import { computeQuality } from "../../src/sim/systems/produkte/quality";
@@ -40,6 +40,33 @@ describe("Schwierigkeit (S10)", () => {
     expect(low).toBeLessThan(50000);
     expect(computeScore(data, qb, 3_000_000, 10000, 0, 50000).scoreBp).toBe(50000);
     expect(normal.settings.preset).toBe("normal");
+  });
+
+  it("PRD-R52 die Mindestwertung gilt ab Passung genau 1,0 und nur auf den Stufen mit Wert (Mutationsprüfung 29.12.2026)", () => {
+    const data = testData();
+    const easy = neutralGame(data, SEED_A, { preset: "leicht" });
+    const normal = neutralGame(data, SEED_A);
+    expect(minScore(easy, data, 10000)).toBe(50000);
+    expect(minScore(easy, data, 12000)).toBe(50000);
+    expect(minScore(easy, data, 9999)).toBeNull();
+    expect(minScore(normal, data, 10000)).toBeNull();
+  });
+
+  it("PRD-R52 beim Release: auf Leicht hebt die Begrenzung ein schwaches Spiel mit Passung 1,0 auf 5,0, auf Normal nicht", () => {
+    const score = (preset: string) => {
+      const data = testData();
+      const s = neutralGame(data, SEED_A, { preset });
+      // Sehr hohe Erwartung der Presse, damit das Spiel ohne Begrenzung klar unter 5,0 landet.
+      data.quality.pressEraAnchors = [[1980, 60000]];
+      const p = playProject(s, data, input()).projects.at(-1)!;
+      return { scoreBp: p.result!.scoreBp, limit: p.result!.bars.find((b) => b.factor === "begrenzung")!.value };
+    };
+    const easy = score("leicht");
+    expect(easy.scoreBp).toBe(50000);
+    expect(easy.limit).toBeGreaterThan(0);
+    const normal = score("normal");
+    expect(normal.scoreBp).toBeLessThan(50000);
+    expect(normal.limit).toBe(0);
   });
 });
 
@@ -115,6 +142,16 @@ describe("Insolvenz (FRM-R40, FRM-R41)", () => {
     expect(s.gameOver?.reason).toBe("insolvenz");
     const frozen = tick(s, data);
     expect(frozen.week).toBe(s.week);
+  });
+
+  it("FRM-T09 FRM-R41 die Insolvenz kommt genau im Monat, in dem der Zähler die Toleranz erreicht (Mutationsprüfung 29.12.2026)", () => {
+    const data = testData();
+    let s = neutralGame(data);
+    const tolerance = data.presets.find((p) => p.id === "normal")!.insolvencyToleranceMonths;
+    s.moneyCent = -100;
+    s = weeksUntil(s, data, (x) => x.gameOver !== null, 60);
+    expect(s.gameOver?.reason).toBe("insolvenz");
+    expect(s.finance.insolvencyMonths).toBe(tolerance);
   });
 
   it("FRM-T09 ein positiver Kontostand setzt den Zähler zurück", () => {
