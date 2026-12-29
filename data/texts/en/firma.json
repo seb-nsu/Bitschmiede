@@ -411,5 +411,8 @@
   "hostile.protection": "Takeover protection",
   "hostile.protectionHint": "(blocks hostile bids, costs 2 points of investor mood every quarter)",
   "hostile.buyback": "Buy back shares:",
-  "finance.bonus": "Profit sharing"
+  "finance.bonus": "Profit sharing",
+  "people.noMatch": "Nobody matches these filters.",
+  "people.noMatchQuery": "Nobody is called “{query}” or matches the other filters.",
+  "people.resetFilters": "Reset filters"
 }

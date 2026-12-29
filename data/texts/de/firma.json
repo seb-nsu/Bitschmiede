@@ -411,5 +411,8 @@
   "hostile.protection": "Übernahmeschutz",
   "hostile.protectionHint": "(blockiert feindliche Angebote, kostet jedes Quartal 2 Punkte Anlegerstimmung)",
   "hostile.buyback": "Aktien zurückkaufen:",
-  "finance.bonus": "Gewinnbeteiligung"
+  "finance.bonus": "Gewinnbeteiligung",
+  "people.noMatch": "Niemand passt zu diesen Filtern.",
+  "people.noMatchQuery": "Niemand heißt „{query}“ oder passt zu den übrigen Filtern.",
+  "people.resetFilters": "Filter zurücksetzen"
 }

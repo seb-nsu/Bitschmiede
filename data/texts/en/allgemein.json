@@ -248,5 +248,13 @@
   "view.konzern": "Stock and group",
   "start.profile": "Start profile",
   "start.profile.studio": "Studio (garage)",
-  "start.profile.publisher": "Publisher: lots of capital, two partner studios, publish other studios' games"
+  "start.profile.publisher": "Publisher: lots of capital, two partner studios, publish other studios' games",
+  "app.dismiss": "Dismiss",
+  "busy.start": "Building the game world …",
+  "busy.load": "Loading saved game …",
+  "busy.slow": "This is taking longer than usual. Your entries are kept; you can keep waiting or reload the page.",
+  "save.listLoading": "Reading saved games …",
+  "start.seed.error": "The seed needs exactly 16 characters from 0–9 and a–f.",
+  "start.year.error": "Please enter a whole year from {from} to {to}.",
+  "start.endYear.error": "The end year must be a whole year from {from} to {to}."
 }

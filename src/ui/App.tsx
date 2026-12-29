@@ -11,6 +11,7 @@ import { loadPrefs, play, savePrefs, soundForEvent, soundForLog, type AudioPrefs
 import { player, type Mood } from "./music";
 import musicData from "../../data/audio/music.json";
 import { StartScreen } from "./screens/Start";
+import { BusyToast } from "./Busy";
 import { ModManager } from "./screens/Mods";
 import { Board } from "./screens/Board";
 import { Studio } from "./screens/Studio";
@@ -350,7 +351,9 @@ export function App() {
         </header>
         {feedbackOpen && <FeedbackDialog view={null} where={t("feedback.startScreen")} t={t} lang={lang} onClose={() => setFeedbackOpen(false)} />}
         <main className="start-wrap">
-          <StartScreen t={t} startYears={sim.startYears} presets={sim.presets} goals={sim.goals} scenarios={sim.scenarios} onLoad={() => setSavesOpen(true)} onStart={(settings, seed) => sim.start(seed, settings)} />
+          {/* Prüfung Oberfläche 29.12.2026: Fehler auch vor dem Spiel zeigen (Import, Laden, Start); die Eingaben bleiben stehen. */}
+          {sim.error && <div className="toast start-error" role="alert">{t(sim.error)} <button type="button" className="linklike" onClick={sim.clearError} aria-label={t("app.dismiss")}>×</button></div>}
+          <StartScreen t={t} busy={sim.busy} startYears={sim.startYears} presets={sim.presets} goals={sim.goals} scenarios={sim.scenarios} onLoad={() => setSavesOpen(true)} onStart={(settings, seed) => sim.start(seed, settings)} />
           <ModManager sim={sim} t={t} />
         </main>
         {savesOpen && <SaveDialog sim={sim} t={t} lang={lang} canSave={false} onClose={() => setSavesOpen(false)} />}
@@ -398,6 +401,7 @@ export function App() {
           {sim.error && <div className="toast" role="alert">{t(sim.error)} <button type="button" className="linklike" onClick={sim.clearError}>×</button></div>}
           {sim.notice && <div className="toast info" role="status">{t(sim.notice.key, sim.notice.params)} <button type="button" className="linklike" onClick={sim.clearNotice}>×</button></div>}
           {sim.pauseReason === "limit" && <div className="toast info">{t("time.limit")}</div>}
+          {sim.busy === "load" && <BusyToast t={t} />}
         </div>
         {/* Etappe 6c.11: Lernpfad statt Coach, dazu Freischalt-Karten (docs/design/Konzept-Einstieg.md). */}
         <UnlockCard key={`u-${view.seed}`} here={shown} view={view} sim={sim} t={t} onShow={(v) => setCurrent(views.includes(v) ? v : "projekte")} />

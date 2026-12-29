@@ -41,7 +41,8 @@ export function SaveDialog({ sim, t, lang, canSave, ironman = false, onClose }: 
             </button>
           </div>
         )}
-        {sim.slots.length === 0 ? <p className="muted">{t("save.empty")}</p> : (
+        {/* Prüfung Oberfläche 29.12.2026: lädt und leer unterscheiden; die Liste kommt asynchron aus dem Browserspeicher. */}
+        {!sim.slotsLoaded ? <p className="muted" role="status">{t("save.listLoading")}</p> : sim.slots.length === 0 ? <p className="muted">{t("save.empty")}</p> : (
           <table className="products">
             <thead>
               <tr><th>{t("save.slot")}</th><th>{t("save.when")}</th><th>{t("save.year")}</th><th>{t("money.cash")}</th><th /></tr>

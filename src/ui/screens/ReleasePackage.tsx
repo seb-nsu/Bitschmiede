@@ -23,6 +23,8 @@ export function ReleasePackageDialog({ project, sim, t, lang, onClose }: { proje
   // Punkt 9 (BTR-R37): Startkapazität der Server für Live-Produkte.
   const [servers, setServers] = useState(pkg.server?.suggested ?? 0);
   const priceOk = price >= pkg.priceMinCent && price <= pkg.priceMaxCent;
+  // Prüfung Oberfläche 29.12.2026: rot erst nach dem Verlassen des Feldes; der Knopf sperrt trotzdem sofort.
+  const [priceTouched, setPriceTouched] = useState(false);
   const prot = pkg.protections.find((p) => p.id === protection);
   const ch = pkg.channels.find((c) => c.id === channel);
   const confirm = () => {
@@ -52,7 +54,7 @@ export function ReleasePackageDialog({ project, sim, t, lang, onClose }: { proje
             {t("pkg.price")}
             {pkg.priceEditable ? (
               <input type="number" min={Math.ceil(pkg.priceMinCent / 100)} max={Math.floor(pkg.priceMaxCent / 100)} value={Math.round(price / 100)}
-                onChange={(e) => setPrice(Math.round(Number(e.target.value) * 100))} aria-invalid={!priceOk} />
+                onChange={(e) => setPrice(Math.round(Number(e.target.value) * 100))} onBlur={() => setPriceTouched(true)} aria-invalid={priceTouched && !priceOk} />
             ) : <span>{fmtMoney(price, lang)} <span className="small muted">({t("pkg.priceFixed")})</span></span>}
             {pkg.priceEditable && <span className="small muted">{t("pkg.priceRange", { min: fmtMoney(pkg.priceMinCent, lang), max: fmtMoney(pkg.priceMaxCent, lang), std: fmtMoney(d.priceCent, lang) })}</span>}
           </label>
