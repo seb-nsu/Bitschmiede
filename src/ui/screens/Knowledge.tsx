@@ -3,6 +3,7 @@ import { Fragment, useState } from "react";
 import type { KnowledgeView, ProjectView } from "../../sim/view/view";
 import { fmtBar, fmtInt, fmtMoney, fmtPct, fmtScore } from "../format";
 import type { Lang, T } from "../texts";
+import { NumberField } from "../NumberField";
 import { Waterfall } from "../viz";
 import { QualityDetails } from "./Release";
 import { useLimit } from "../more";
@@ -251,8 +252,7 @@ function PriceControl({ product, sim, t, lang }: { product: ProjectView; sim: Si
   const s = product.sales!;
   const pr = s.pricing!;
   const current = s.priceCent ?? pr.releasePriceCent;
-  const [usd, setUsd] = useState(() => String(Math.floor((product.suggestedPriceCent ?? current) / 100)));
-  const cents = Math.round(Number(usd.replace(/[^0-9]/g, "")) * 100);
+  const [cents, setCents] = useState(() => Math.floor((product.suggestedPriceCent ?? current) / 100) * 100);
   const valid = cents > 0 && cents < current;
   const credit = valid ? s.stock * (current - cents) : 0;
   return (
@@ -266,7 +266,7 @@ function PriceControl({ product, sim, t, lang }: { product: ProjectView; sim: Si
         <p className="hint">{t("price.suggest", { price: fmtMoney(product.suggestedPriceCent, lang) })}</p>
       )}
       <label>
-        {t("price.new")} <input inputMode="numeric" value={usd} onChange={(e) => setUsd(e.target.value)} size={5} />
+        {t("price.new")} <NumberField decimals={2} min={0} value={cents} onChange={setCents} size={5} lang={lang} t={t} />
       </label>{" "}
       <button type="button" disabled={!valid} onClick={() => sim.input({ type: "setPrice", projectId: product.id, priceCent: cents })}>
         {t("price.lower")}

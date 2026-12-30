@@ -4,6 +4,7 @@ import type { ViewModel } from "../../sim/view/view";
 import type { Sim } from "../useSim";
 import { fmtInt, fmtMoney, fmtPct } from "../format";
 import type { Lang, T } from "../texts";
+import { NumberField } from "../NumberField";
 
 function FoundEngine({ view, sim, t }: { view: ViewModel; sim: Sim; t: T }) {
   const [name, setName] = useState(() => t("engine.defaultName"));
@@ -24,21 +25,21 @@ function FoundEngine({ view, sim, t }: { view: ViewModel; sim: Sim; t: T }) {
 }
 
 /** S03 EngineTeamPlan: Aufteilung in Prozent; die Summe muss 100 ergeben. */
-function PlanEditor({ view, sim, t }: { view: ViewModel; sim: Sim; t: T }) {
+function PlanEditor({ view, sim, t, lang }: { view: ViewModel; sim: Sim; t: T; lang: Lang }) {
   const plan = view.engine!.plan;
-  const [parts, setParts] = useState({ researchBp: plan.researchBp / 100, maintenanceBp: plan.maintenanceBp / 100, requestsBp: plan.requestsBp / 100 });
+  const [parts, setParts] = useState({ researchBp: plan.researchBp, maintenanceBp: plan.maintenanceBp, requestsBp: plan.requestsBp });
   const sum = parts.researchBp + parts.maintenanceBp + parts.requestsBp;
   return (
     <div className="engine-plan">
       {(["researchBp", "maintenanceBp", "requestsBp"] as const).map((k) => (
         <label key={k}>
           {t(`engine.plan.${k}`)}{" "}
-          <input type="number" min={0} max={100} step={5} value={parts[k]} onChange={(e) => setParts({ ...parts, [k]: Math.max(0, Math.round(Number(e.target.value) || 0)) })} /> %
+          <NumberField decimals={2} min={0} max={10000} step={500} value={parts[k]} onChange={(v) => setParts({ ...parts, [k]: v })} lang={lang} t={t} /> %
         </label>
       ))}{" "}
-      <button type="button" disabled={sum !== 100}
-        title={sum !== 100 ? t("error.planSum") : undefined}
-        onClick={() => sim.input({ type: "setEnginePlan", plan: { researchBp: parts.researchBp * 100, maintenanceBp: parts.maintenanceBp * 100, requestsBp: parts.requestsBp * 100 } })}>
+      <button type="button" disabled={sum !== 10000}
+        title={sum !== 10000 ? t("error.planSum") : undefined}
+        onClick={() => sim.input({ type: "setEnginePlan", plan: parts })}>
         {t("engine.plan.apply")}
       </button>
     </div>
@@ -70,7 +71,7 @@ export function EngineWorkshop({ view, sim, t, lang }: { view: ViewModel; sim: S
           </p>
         )}
         {e.rebuild && <p className="hint">{t("engine.rebuild", { module: t(`module.${e.rebuild}`) })}</p>}
-        <PlanEditor key={`${e.plan.researchBp}-${e.plan.maintenanceBp}`} view={view} sim={sim} t={t} />
+        <PlanEditor key={`${e.plan.researchBp}-${e.plan.maintenanceBp}`} view={view} sim={sim} t={t} lang={lang} />
         {/* UI-R21: Technik = Platine. Module als Chips, Stufe auf dem Chip, Lampe für den Abstand zum Stand der Technik,
             Balken für technische Schuld. Die Tabelle darunter bleibt die genaue Ansicht (UI-R23). */}
         <ul className="pcb" aria-label={t("engine.col.module")}>

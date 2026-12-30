@@ -407,7 +407,7 @@ main .panel { overflow-x: auto; }
 .ledger { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
 .ledger th, .ledger td { padding: 0.3rem 0.6rem 0.3rem 0; vertical-align: top; border-bottom: 1px solid var(--line); }
 .ledger thead th { font-weight: 500; color: var(--muted); font-size: 0.8125rem; }
-.ledger input[type="number"] { width: 6.5rem; }
+.ledger input[inputmode="decimal"] { width: 6.5rem; }
 .shelf td, .shelf th { border-bottom: 1px solid var(--line); vertical-align: middle; }
 .more { display: inline-block; margin-top: 0.4rem; }
 .brand-offer-form { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; align-items: center; }

@@ -8,6 +8,7 @@ import { OrgChart } from "./Org";
 import type { Sim } from "../useSim";
 import { fmtMoney, fmtPct } from "../format";
 import type { Lang, T } from "../texts";
+import { NumberField } from "../NumberField";
 
 export function TeamBar({ view, sim, t, lang }: { view: ViewModel; sim: Sim; t: T; lang: Lang }) {
   const moves = view.office.options.filter((o) => o.blocked !== "error.officeLocked");
@@ -65,7 +66,7 @@ function SearchForm({ view, sim, t, lang }: { view: ViewModel; sim: Sim; t: T; l
 /** FRM-R02, FRM-R04: Teams bilden, zuordnen, auflösen; FRM-R15 bis FRM-R17, FRM-R20: Personalpolitik. */
 function StaffPanel({ view, sim, t, lang }: { view: ViewModel; sim: Sim; t: T; lang: Lang }) {
   const st = view.staff;
-  const [target, setTarget] = useState(st.targetSize === null ? "" : String(st.targetSize));
+  const [target, setTarget] = useState(st.targetSize);
   const policy = (patch: Partial<{ salary: typeof st.salary; crunch: typeof st.crunch; targetSize: number | null }>) =>
     sim.input({ type: "setStaffPolicy", salary: st.salary, crunch: st.crunch, targetSize: st.targetSize, ...patch });
   const focusHint = (f: TeamFocus) => f === "qa"
@@ -86,8 +87,8 @@ function StaffPanel({ view, sim, t, lang }: { view: ViewModel; sim: Sim; t: T; l
           </select>
         </label>{" "}
         <label title={t("staff.targetHint")}>{t("staff.target")}{" "}
-          <input inputMode="numeric" size={4} value={target} onChange={(e) => setTarget(e.target.value)}
-            onBlur={() => policy({ targetSize: target.trim() === "" ? null : Math.max(1, Math.floor(Number(target)) || 1) })} />
+          <NumberField optional min={1} size={4} value={target} onChange={setTarget} lang={lang} t={t}
+            onBlur={() => { if (!Number.isNaN(target)) policy({ targetSize: target }); }} />
         </label>
       </p>
       <SearchForm view={view} sim={sim} t={t} lang={lang} />

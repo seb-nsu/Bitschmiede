@@ -5,6 +5,7 @@ import type { ProjectView } from "../../sim/view/view";
 import type { Sim } from "../useSim";
 import { fmtInt, fmtMoney, fmtPct } from "../format";
 import type { Lang, T } from "../texts";
+import { NumberField } from "../NumberField";
 
 const DELAYS = [0, 4, 8, 13, 26];
 
@@ -23,8 +24,6 @@ export function ReleasePackageDialog({ project, sim, t, lang, onClose }: { proje
   // Punkt 9 (BTR-R37): Startkapazität der Server für Live-Produkte.
   const [servers, setServers] = useState(pkg.server?.suggested ?? 0);
   const priceOk = price >= pkg.priceMinCent && price <= pkg.priceMaxCent;
-  // Prüfung Oberfläche 29.12.2026: rot erst nach dem Verlassen des Feldes; der Knopf sperrt trotzdem sofort.
-  const [priceTouched, setPriceTouched] = useState(false);
   const prot = pkg.protections.find((p) => p.id === protection);
   const ch = pkg.channels.find((c) => c.id === channel);
   const confirm = () => {
@@ -53,8 +52,7 @@ export function ReleasePackageDialog({ project, sim, t, lang, onClose }: { proje
           <label>
             {t("pkg.price")}
             {pkg.priceEditable ? (
-              <input type="number" min={Math.ceil(pkg.priceMinCent / 100)} max={Math.floor(pkg.priceMaxCent / 100)} value={Math.round(price / 100)}
-                onChange={(e) => setPrice(Math.round(Number(e.target.value) * 100))} onBlur={() => setPriceTouched(true)} aria-invalid={priceTouched && !priceOk} />
+              <NumberField decimals={2} min={pkg.priceMinCent} max={pkg.priceMaxCent} step={100} value={price} onChange={setPrice} lang={lang} t={t} />
             ) : <span>{fmtMoney(price, lang)} <span className="small muted">({t("pkg.priceFixed")})</span></span>}
             {pkg.priceEditable && <span className="small muted">{t("pkg.priceRange", { min: fmtMoney(pkg.priceMinCent, lang), max: fmtMoney(pkg.priceMaxCent, lang), std: fmtMoney(d.priceCent, lang) })}</span>}
           </label>
@@ -97,7 +95,7 @@ export function ReleasePackageDialog({ project, sim, t, lang, onClose }: { proje
           {pkg.editionsAvailable && pkg.collectorMax > 0 && (
             <label>
               {t("pkg.collector")}
-              <input type="number" min={0} max={pkg.collectorMax} step={1000} value={collector} onChange={(e) => setCollector(Math.max(0, Math.min(pkg.collectorMax, Math.round(Number(e.target.value)))))} />
+              <NumberField min={0} max={pkg.collectorMax} step={1000} value={collector} onChange={setCollector} lang={lang} t={t} />
               <span className="small muted">{t("pkg.collectorMax", { n: fmtInt(pkg.collectorMax, lang) })}</span>
             </label>
           )}
@@ -107,14 +105,14 @@ export function ReleasePackageDialog({ project, sim, t, lang, onClose }: { proje
             <legend>{t("pkg.server")}</legend>
             <label>
               {t("pkg.serverRent")}
-              <input type="number" min={0} step={pkg.server.rentBlock} value={servers} onChange={(e) => setServers(Math.max(0, Math.round(Number(e.target.value))))} />
+              <NumberField min={0} step={pkg.server.rentBlock} value={servers} onChange={setServers} lang={lang} t={t} />
               <span className="small muted">{t("pkg.serverHint", { suggested: fmtInt(pkg.server.suggested, lang), own: fmtInt(pkg.server.own, lang) })}</span>
             </label>
           </fieldset>
         )}
 
         <div className="ending-actions">
-          <button type="button" className="primary" disabled={!priceOk} onClick={confirm} autoFocus>{t("pkg.confirm")}</button>
+          <button type="button" className="primary" disabled={!priceOk || Number.isNaN(collector) || Number.isNaN(servers)} onClick={confirm} autoFocus>{t("pkg.confirm")}</button>
           <button type="button" onClick={onClose}>{t("pkg.cancel")}</button>
         </div>
       </div>
