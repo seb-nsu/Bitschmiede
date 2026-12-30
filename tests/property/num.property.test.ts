@@ -1,6 +1,6 @@
 // Numerik gegen Dezimal-Referenz (S12 5.7 „Numerik“, TEC-R81 bis TEC-R86).
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import Decimal from "decimal.js";
 import { clamp, divBp, divInt, invNormBp, medianInt, mulBp, mulDiv, tanhBp, TABLES } from "../../src/sim/num";
 import { buildTanh, checksum, invNormRef, tanhRef } from "../../tools/tables";
@@ -18,8 +18,8 @@ function refMulDiv(a: number, b: number, c: number, minDen: number): number {
 }
 
 describe("TEC-R81 Helfer gegen Dezimal-Referenz", () => {
-  it("TEC-R81 mulBp schneidet zur Null ab", () => {
-    fc.assert(fc.property(big, mid, (a, b) => {
+  it("TEC-R81 mulBp schneidet zur Null ab", async () => {
+    await fc.assert(fc.property(big, mid, (a, b) => {
       const expected = refMulDiv(a, b, 10000, 1);
       if (!Number.isSafeInteger(expected)) {
         expect(() => mulBp(a, b)).toThrow();
@@ -28,8 +28,8 @@ describe("TEC-R81 Helfer gegen Dezimal-Referenz", () => {
       expect(mulBp(a, b)).toBe(expected);
     }));
   });
-  it("TEC-R81 divBp schneidet zur Null ab", () => {
-    fc.assert(fc.property(big, mid, fc.integer({ min: 1, max: 1000 }), (a, b, m) => {
+  it("TEC-R81 divBp schneidet zur Null ab", async () => {
+    await fc.assert(fc.property(big, mid, fc.integer({ min: 1, max: 1000 }), (a, b, m) => {
       const expected = refMulDiv(a, 10000, b, m);
       if (!Number.isSafeInteger(expected)) {
         expect(() => divBp(a, b, m)).toThrow();
@@ -38,8 +38,8 @@ describe("TEC-R81 Helfer gegen Dezimal-Referenz", () => {
       expect(divBp(a, b, m)).toBe(expected);
     }));
   });
-  it("TEC-R81 mulDiv nutzt BigInt bei großen Zwischenprodukten", () => {
-    fc.assert(fc.property(big, big, mid, (a, b, c) => {
+  it("TEC-R81 mulDiv nutzt BigInt bei großen Zwischenprodukten", async () => {
+    await fc.assert(fc.property(big, big, mid, (a, b, c) => {
       const expected = refMulDiv(a, b, c, 1);
       if (!Number.isSafeInteger(expected)) {
         expect(() => mulDiv(a, b, c, 1)).toThrow();
@@ -48,8 +48,8 @@ describe("TEC-R81 Helfer gegen Dezimal-Referenz", () => {
       expect(mulDiv(a, b, c, 1)).toBe(expected);
     }));
   });
-  it("TEC-R80 Ergebnisse sind immer sichere ganze Zahlen", () => {
-    fc.assert(fc.property(mid, mid, fc.integer({ min: -5000, max: 5000 }), (a, b, c) => {
+  it("TEC-R80 Ergebnisse sind immer sichere ganze Zahlen", async () => {
+    await fc.assert(fc.property(mid, mid, fc.integer({ min: -5000, max: 5000 }), (a, b, c) => {
       const r = mulDiv(a, b, c, 7);
       expect(Number.isSafeInteger(r)).toBe(true);
       expect(Object.is(r, -0)).toBe(false);
@@ -76,8 +76,8 @@ describe("TEC-T12 Abschneiden und Mindestnenner", () => {
 });
 
 describe("TEC-R84 clamp", () => {
-  it("TEC-R84 begrenzt auf den Bereich", () => {
-    fc.assert(fc.property(mid, (x) => {
+  it("TEC-R84 begrenzt auf den Bereich", async () => {
+    await fc.assert(fc.property(mid, (x) => {
       const r = clamp(x, -100, 100);
       expect(r).toBeGreaterThanOrEqual(-100);
       expect(r).toBeLessThanOrEqual(100);
@@ -94,8 +94,8 @@ describe("TEC-R83 und TEC-R85 Tabellen", () => {
     const fresh = buildTanh();
     expect(fresh.checksum).toBe(TABLES.tanh.checksum);
   });
-  it("TEC-R83 tanh: Argument zur Null hin auf die Schrittweite, ohne Interpolation", () => {
-    fc.assert(fc.property(fc.integer({ min: -50000, max: 50000 }), (x) => {
+  it("TEC-R83 tanh: Argument zur Null hin auf die Schrittweite, ohne Interpolation", async () => {
+    await fc.assert(fc.property(fc.integer({ min: -50000, max: 50000 }), (x) => {
       const snapped = Math.trunc(x / 10) * 10;
       const expected = tanhRef(snapped).times(10000).trunc().toNumber();
       expect(tanhBp(x)).toBe(expected === 0 ? 0 : expected);
