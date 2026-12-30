@@ -256,5 +256,11 @@
   "save.listLoading": "Reading saved games …",
   "start.seed.error": "The seed needs exactly 16 characters from 0–9 and a–f.",
   "start.year.error": "Please enter a whole year from {from} to {to}.",
-  "start.endYear.error": "The end year must be a whole year from {from} to {to}."
+  "start.endYear.error": "The end year must be a whole year from {from} to {to}.",
+  "number.unreadable": "Cannot read this number. Try 1,500,000 or 1.5M.",
+  "number.plain": "Cannot read this number. Please enter a whole number without abbreviations, e.g. 1,500.",
+  "number.whole": "Please enter a whole number.",
+  "number.decimals": "At most {n} decimal places.",
+  "number.min": "At least {min}.",
+  "number.range": "Allowed: {min} to {max}."
 }

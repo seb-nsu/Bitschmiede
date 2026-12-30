@@ -5,6 +5,7 @@ import type { ProjectView, ViewModel } from "../../sim/view/view";
 import type { Sim } from "../useSim";
 import { fmtFactor, fmtInt, fmtMoney, fmtPct, fmtScore } from "../format";
 import type { Lang, T } from "../texts";
+import { NumberField } from "../NumberField";
 import { HelpLink } from "./Handbook";
 import { BugCurve } from "../viz";
 import { ReleasePackageDialog } from "./ReleasePackage";
@@ -306,17 +307,16 @@ function Marketing({ project, sim, t, lang }: { project: ProjectView; sim: Sim; 
 
 /** MKT-R22: Erstauflage vor dem Release; leer = Empfehlung. Kosten werden beim Release fällig. */
 function PrintRun({ project, sim, t, lang }: { project: ProjectView; sim: Sim; t: T; lang: Lang }) {
-  const [value, setValue] = useState(project.printRun === null ? "" : String(project.printRun));
+  const [value, setValue] = useState(project.printRun);
   if (project.sales) return null;
   const commit = () => {
-    const n = Number(value.replace(/[^0-9]/g, ""));
-    sim.input({ type: "setPrintRun", projectId: project.id, units: value.trim() === "" || !Number.isFinite(n) ? null : n });
+    if (!Number.isNaN(value)) sim.input({ type: "setPrintRun", projectId: project.id, units: value });
   };
   return (
     <div className="printrun small">
       <label>
         {t("project.printRun")}{" "}
-        <input inputMode="numeric" value={value} placeholder={fmtInt(project.recommendedPrintRun, lang)} onChange={(e) => setValue(e.target.value)} onBlur={commit} />
+        <NumberField optional min={0} value={value} placeholder={fmtInt(project.recommendedPrintRun, lang)} onChange={setValue} onBlur={commit} lang={lang} t={t} />
       </label>{" "}
       <span className="muted">{t("project.printRunHint", { rec: fmtInt(project.recommendedPrintRun, lang), cost: fmtMoney(project.printRunCostCent, lang) })}</span>
     </div>

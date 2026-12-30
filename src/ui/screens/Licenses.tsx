@@ -6,6 +6,7 @@ import type { ViewModel } from "../../sim/view/view";
 import type { Sim } from "../useSim";
 import { fmtFactor, fmtMoney, fmtPct } from "../format";
 import type { Lang, T } from "../texts";
+import { NumberField } from "../NumberField";
 import { useLimit } from "../more";
 
 const MODELS: LicenseModel[] = ["hausintern", "kommerziell", "indie", "open_source"];
@@ -23,23 +24,19 @@ function termsText(x: LicenseTerms, t: T, lang: Lang): string {
   return parts.length > 0 ? parts.join(", ") : "–";
 }
 
-function TemplateEditor({ id, terms, sim, t }: { id: LicenseTemplateId; terms: LicenseTerms; sim: Sim; t: T }) {
-  const [royalty, setRoyalty] = useState(String(terms.royaltyBp / 100));
-  const [flat, setFlat] = useState(String(Math.round(terms.flatFeeCent / 100)));
+function TemplateEditor({ id, terms, sim, t, lang }: { id: LicenseTemplateId; terms: LicenseTerms; sim: Sim; t: T; lang: Lang }) {
+  const [royalty, setRoyalty] = useState(terms.royaltyBp);
+  const [flat, setFlat] = useState(Math.round(terms.flatFeeCent / 100) * 100);
   const [existing, setExisting] = useState(false);
-  const next: LicenseTerms = {
-    ...terms,
-    royaltyBp: Math.max(0, Math.min(3000, Math.round(Number(royalty) * 100) || 0)),
-    flatFeeCent: Math.max(0, Math.round(Number(flat) || 0) * 100),
-  };
+  const next: LicenseTerms = { ...terms, royaltyBp: royalty, flatFeeCent: flat };
   return (
     <tr>
       <th scope="row">{t(`license.template.${id}`)}</th>
-      <td><input type="number" min={0} max={30} step={0.5} value={royalty} onChange={(e) => setRoyalty(e.target.value)} aria-label={t("license.royalty")} /> %</td>
-      <td><input type="number" min={0} step={1000} value={flat} onChange={(e) => setFlat(e.target.value)} aria-label={t("license.flat")} /></td>
+      <td><NumberField decimals={2} min={0} max={3000} step={50} value={royalty} onChange={setRoyalty} aria-label={t("license.royalty")} lang={lang} t={t} /> %</td>
+      <td><NumberField decimals={2} min={0} step={100_000} value={flat} onChange={setFlat} aria-label={t("license.flat")} lang={lang} t={t} /></td>
       <td>
         <label className="small"><input type="checkbox" checked={existing} onChange={(e) => setExisting(e.target.checked)} /> {t("license.applyExisting")}</label>{" "}
-        <button type="button" className="topbar-btn" title={existing ? t("license.trustWarning") : undefined}
+        <button type="button" className="topbar-btn" disabled={Number.isNaN(royalty) || Number.isNaN(flat)} title={existing ? t("license.trustWarning") : undefined}
           onClick={() => sim.input({ type: "setLicenseTemplate", template: id, terms: next, applyToExisting: existing })}>{t("license.save")}</button>
       </td>
     </tr>
@@ -71,7 +68,7 @@ export function LicensePanels({ view, sim, t, lang }: { view: ViewModel; sim: Si
               <tr><th>{t("license.col.template")}</th><th>{t("license.royalty")}</th><th>{t("license.flat")}</th><th /></tr>
             </thead>
             <tbody>
-              {own.templates.filter((x) => x.id === "standard").map((x) => <TemplateEditor key={`${x.id}-${x.terms.royaltyBp}-${x.terms.flatFeeCent}`} id={x.id} terms={x.terms} sim={sim} t={t} />)}
+              {own.templates.filter((x) => x.id === "standard").map((x) => <TemplateEditor key={`${x.id}-${x.terms.royaltyBp}-${x.terms.flatFeeCent}`} id={x.id} terms={x.terms} sim={sim} t={t} lang={lang} />)}
             </tbody>
           </table>
           <p className="small muted">{t("license.presetsHint")}</p>

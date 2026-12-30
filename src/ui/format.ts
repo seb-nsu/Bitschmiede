@@ -58,3 +58,53 @@ export function fmtInt(n: number, lang: Lang): string {
 export function fmtQ(bp: number, lang: Lang): string {
   return (bp / 10000).toLocaleString(locale(lang), { maximumFractionDigits: 1 });
 }
+
+// Zahlen einlesen: Gegenstück zur Anzeige oben. Beide gehören zusammen, tests/unit/zahlenfeld.test.ts prüft den Rundlauf.
+// Gerechnet wird in ganzen Einheiten der letzten Nachkommastelle (decimals 2: Cent oder bp eines Prozentwerts).
+
+/** Kürzel, die Intl in fmtMoney anzeigt („Tsd.“ zusätzlich, weil es im Spieltext steht), als Zehnerpotenz. */
+const UNITS: Record<Lang, Record<string, number>> = {
+  de: { tsd: 3, mio: 6, mrd: 9, bio: 12 },
+  en: { k: 3, m: 6, b: 9, t: 12 },
+};
+// ANNAHME: Fremde Schreibweisen („1.5“ im Deutschen, „1,5“ im Englischen) werden abgelehnt, nicht gedeutet.
+/** Ziffern mit Tausendertrennung nur in Dreiergruppen; so wird „1.5“ im Deutschen nicht still zu 15. */
+const DIGITS: Record<Lang, RegExp> = {
+  de: /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?$/,
+  en: /^(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?$/,
+};
+
+/** Wert so, wie er im Eingabefeld steht: volle Genauigkeit, Trennzeichen der Sprache, ohne Währung. */
+export function fmtInput(value: number, lang: Lang, decimals = 0): string {
+  return (value / 10 ** decimals).toLocaleString(locale(lang), { maximumFractionDigits: decimals });
+}
+
+export type NumberProblem = "unreadable" | "units" | "decimals" | "range";
+export interface NumberRules {
+  /** Erlaubte Nachkommastellen; der Wert zählt in Einheiten der letzten Stelle. */
+  decimals?: number;
+  min?: number;
+  max?: number;
+  /** Ein leeres Feld ist erlaubt und bedeutet „keine Angabe“ (null). */
+  optional?: boolean;
+  /** false: Kürzel wie „Mio.“ ablehnen, weil das Feld selbst schon eine Einheit hat. */
+  units?: boolean;
+}
+
+/** Liest eine Zahl in der Schreibweise der Sprache. Unlesbares ergibt NaN samt Grund, nie eine geratene Zahl. */
+export function readNumber(text: string, lang: Lang, rules: NumberRules = {}): { value: number | null; problem: NumberProblem | null } {
+  const { decimals = 0, min = -Infinity, max = Infinity, optional = false, units = true } = rules;
+  const fail = (problem: NumberProblem) => ({ value: NaN, problem });
+  const clean = text.replace(/\s+/g, " ").replace("−", "-").trim();
+  if (clean === "" && optional) return { value: null, problem: null };
+  const m = /^([+-]?) ?\$? ?([\d.,]+) ?(?:([a-z]+)\.?)? ?\$?$/i.exec(clean);
+  const digits = m && DIGITS[lang].exec(m[2]!);
+  const power = m?.[3] === undefined ? 0 : UNITS[lang][m[3].toLowerCase()];
+  if (!m || !digits || power === undefined) return fail("unreadable");
+  if (m[3] !== undefined && !units) return fail("units");
+  // Exponent im Text statt Multiplikation: 1,1 Mio. bleibt genau 1100000.
+  const value = Number(`${m[1]}${digits[1]!.replace(/[.,]/g, "")}.${digits[2] ?? "0"}e${power + decimals}`) || 0;
+  if (!Number.isInteger(value)) return fail("decimals");
+  if (value < min || value > max || !Number.isSafeInteger(value)) return fail("range");
+  return { value, problem: null };
+}

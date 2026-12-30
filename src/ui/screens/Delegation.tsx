@@ -6,6 +6,7 @@ import type { DelegationArea, DelegationLevel, RuleOp, RuleValue } from "../../s
 import type { Sim } from "../useSim";
 import { fmtMoney, fmtPct, fmtScore } from "../format";
 import type { Lang, T } from "../texts";
+import { NumberField } from "../NumberField";
 import { ruleKeyLabel, ruleOptionLabel } from "./Focus";
 
 const LEVELS: DelegationLevel[] = ["manuell", "regel", "auto"];
@@ -48,7 +49,7 @@ export function DelegationPanel({ view, sim, t, lang }: { view: ViewModel; sim: 
         </tbody>
       </table>
       <Producers view={view} sim={sim} t={t} lang={lang} />
-      <RuleEditor view={view} sim={sim} t={t} />
+      <RuleEditor view={view} sim={sim} t={t} lang={lang} />
       {d.rules.length > 0 && (
         <>
           <h3>{t("rule.list")}</h3>
@@ -91,12 +92,12 @@ function ruleSentence(view: ViewModel, r: ViewModel["delegation"]["rules"][numbe
 }
 
 /** FRM-R60: Satzbaukasten „Wenn [Karte] und [Wert] [unter/über/gleich] [Zahl], dann [Option]“, gültig für Firma oder Marke. */
-function RuleEditor({ view, sim, t }: { view: ViewModel; sim: Sim; t: T }) {
+function RuleEditor({ view, sim, t, lang }: { view: ViewModel; sim: Sim; t: T; lang: Lang }) {
   const d = view.delegation;
   const [key, setKey] = useState(d.eventKeys[0]?.key ?? "");
   const [value, setValue] = useState<RuleValue>("immer");
   const [op, setOp] = useState<RuleOp>("unter");
-  const [num, setNum] = useState("0");
+  const [num, setNum] = useState(0);
   const [brand, setBrand] = useState("");
   const options = d.eventKeys.find((k) => k.key === key)?.options ?? [];
   const [option, setOption] = useState("");
@@ -116,7 +117,7 @@ function RuleEditor({ view, sim, t }: { view: ViewModel; sim: Sim; t: T }) {
           <select value={op} onChange={(e) => setOp(e.target.value as RuleOp)} aria-label={t("rule.opLabel")}>
             {OPS.map((o) => <option key={o} value={o}>{t(`rule.op.${o}`)}</option>)}
           </select>{" "}
-          <input inputMode="numeric" size={6} value={num} onChange={(e) => setNum(e.target.value)} aria-label={t("rule.number")} />{" "}
+          <NumberField units={false} size={6} value={num} onChange={setNum} aria-label={t("rule.number")} lang={lang} t={t} />{" "}
         </>
       )}
       {t("rule.then")}{" "}
@@ -127,10 +128,10 @@ function RuleEditor({ view, sim, t }: { view: ViewModel; sim: Sim; t: T }) {
         <option value="">{t("rule.scope.firma")}</option>
         {d.brands.map((b) => <option key={b.id} value={b.id}>{t("rule.scope.marke", { brand: b.name })}</option>)}
       </select>{" "}
-      <button type="button" disabled={chosen === ""}
+      <button type="button" disabled={chosen === "" || (value !== "immer" && Number.isNaN(num))}
         onClick={() => sim.input({
           type: "createRule", eventKey: key, option: chosen, brandId: brand === "" ? null : Number(brand),
-          condition: { value, op, number: Math.trunc(Number(num)) || 0 },
+          condition: { value, op, number: num || 0 },
         })}>
         {t("rule.create")}
       </button>
@@ -144,9 +145,9 @@ function Producers({ view, sim, t, lang }: { view: ViewModel; sim: Sim; t: T; la
   const d = view.delegation;
   const [project, setProject] = useState("");
   const [producer, setProducer] = useState("");
-  const [minScore, setMinScore] = useState("");
-  const [budget, setBudget] = useState("");
-  const [weeks, setWeeks] = useState("");
+  const [minScore, setMinScore] = useState<number | null>(null);
+  const [budget, setBudget] = useState<number | null>(null);
+  const [weeks, setWeeks] = useState<number | null>(null);
   const free = view.active.filter((p) => !d.producers.some((pr) => pr.projects.some((x) => x.id === p.id)));
   return (
     <div className="small">
@@ -197,16 +198,16 @@ function Producers({ view, sim, t, lang }: { view: ViewModel; sim: Sim; t: T; la
             <option value="">{t("producer.title")}</option>
             {d.producers.map((p) => <option key={p.personId} value={p.personId}>{p.name}</option>)}
           </select>{" "}
-          <input size={4} placeholder={t("producer.minScore")} value={minScore} onChange={(e) => setMinScore(e.target.value)} />{" "}
-          <input size={8} placeholder={t("producer.budget")} value={budget} onChange={(e) => setBudget(e.target.value)} />{" "}
-          <input size={4} placeholder={t("producer.weeks")} value={weeks} onChange={(e) => setWeeks(e.target.value)} />{" "}
-          <button type="button" disabled={project === "" || producer === ""}
+          <NumberField optional decimals={1} min={0} size={4} placeholder={t("producer.minScore")} value={minScore} onChange={setMinScore} lang={lang} t={t} />{" "}
+          <NumberField optional decimals={2} min={0} size={8} placeholder={t("producer.budget")} value={budget} onChange={setBudget} lang={lang} t={t} />{" "}
+          <NumberField optional min={0} size={4} placeholder={t("producer.weeks")} value={weeks} onChange={setWeeks} lang={lang} t={t} />{" "}
+          <button type="button" disabled={project === "" || producer === "" || [minScore, budget, weeks].some(Number.isNaN)}
             onClick={() => sim.input({
               type: "setProjectProducer", projectId: Number(project), producerId: Number(producer),
               brief: {
-                minScoreBp: minScore.trim() === "" ? null : Math.round(Number(minScore.replace(",", ".")) * 10) * 1000,
-                budgetCent: budget.trim() === "" ? null : Math.round(Number(budget.replace(/[^0-9]/g, ""))) * 100,
-                targetWeek: weeks.trim() === "" ? null : view.week + Math.round(Number(weeks)),
+                minScoreBp: minScore === null ? null : minScore * 1000,
+                budgetCent: budget,
+                targetWeek: weeks === null ? null : view.week + weeks,
               },
             })}>
             {t("producer.hand")}

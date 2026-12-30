@@ -8,6 +8,7 @@ import type { AnalyticsLevel, OpsPot } from "../../sim/model/types";
 import type { Sim } from "../useSim";
 import { fmtInt, fmtMoney, fmtPct } from "../format";
 import type { Lang, T } from "../texts";
+import { NumberField } from "../NumberField";
 import { Sparkline } from "../viz";
 import { useLimit } from "../more";
 
@@ -59,8 +60,8 @@ function Department({ ops, sim, t, lang }: { ops: OperationsView; sim: Sim; t: T
       <div className="vcard-actions small">
         <label>
           {t("ops.size")}{" "}
-          <input type="number" min={0} max={200} value={ops.auto ? ops.suggested : size} disabled={ops.auto} onChange={(e) => setSize(Number(e.target.value))}
-            onBlur={() => !ops.auto && size !== ops.size && sim.input({ type: "setOperations", size })} style={{ width: "4.5rem" }} />
+          <NumberField min={0} max={200} step={1} value={ops.auto ? ops.suggested : size} disabled={ops.auto} onChange={setSize} lang={lang} t={t}
+            onBlur={() => !ops.auto && !Number.isNaN(size) && size !== ops.size && sim.input({ type: "setOperations", size })} style={{ width: "4.5rem" }} />
         </label>
         <label><input type="checkbox" checked={ops.auto} onChange={(e) => sim.input({ type: "setOperations", auto: e.target.checked })} /> {t("ops.auto", { n: ops.suggested })}</label>
         <span className="muted">{t("ops.cost", { cost: fmtMoney(ops.weeklyCostCent, lang) })}</span>
@@ -78,8 +79,8 @@ function Department({ ops, sim, t, lang }: { ops: OperationsView; sim: Sim; t: T
           {POTS.map((k) => (
             <label key={k}>
               {t(`ops.pot.${k}`)}{" "}
-              <input type="number" min={0} max={100} value={Math.round(split[k] / 100)} style={{ width: "3.5rem" }}
-                onChange={(e) => setSplit({ ...split, [k]: Math.round(Number(e.target.value)) * 100 })} /> %
+              <NumberField decimals={2} min={0} max={10000} step={100} value={split[k]} style={{ width: "3.5rem" }}
+                onChange={(v) => setSplit({ ...split, [k]: v })} lang={lang} t={t} /> %
             </label>
           ))}
           <button type="button" className="primary" disabled={splitSum !== 10000} title={splitSum !== 10000 ? t("error.split") : undefined}
@@ -101,8 +102,8 @@ function Department({ ops, sim, t, lang }: { ops: OperationsView; sim: Sim; t: T
         <label><input type="checkbox" checked={ops.autoPatch} onChange={(e) => sim.input({ type: "setOperations", autoPatch: e.target.checked })} /> {t("ops.autoPatch")}</label>
         <label>
           {t("ops.shutdownBelow")}{" "}
-          <input type="number" min={0} step={1000} value={threshold} style={{ width: "6rem" }} onChange={(e) => setThreshold(Number(e.target.value))}
-            onBlur={() => threshold !== ops.shutdownBelow && sim.input({ type: "setOperations", shutdownBelow: Math.max(0, Math.round(threshold)) })} />
+          <NumberField min={0} step={1000} value={threshold} style={{ width: "6rem" }} onChange={setThreshold} lang={lang} t={t}
+            onBlur={() => !Number.isNaN(threshold) && threshold !== ops.shutdownBelow && sim.input({ type: "setOperations", shutdownBelow: threshold })} />
         </label>
       </div>
     </section>
@@ -124,7 +125,7 @@ function BugStack({ known, t }: { known: OpsProductView["known"]; t: T }) {
 function LiveBlock({ id, live, sim, t, lang }: { id: number; live: LiveView; sim: Sim; t: T; lang: Lang }) {
   const [rent, setRent] = useState(live.server.rented);
   const [hardness, setHardness] = useState(live.hardnessBp);
-  const [campaign, setCampaign] = useState(Math.round(live.campaign.monthlyCent / 100));
+  const [campaign, setCampaign] = useState(Math.round(live.campaign.monthlyCent / 100) * 100);
   const [confirm, setConfirm] = useState(false);
   if (live.shutdown) return <p className="muted small">{t("ops.live.shutdown")}</p>;
   const s = live.server;
@@ -160,8 +161,8 @@ function LiveBlock({ id, live, sim, t, lang }: { id: number; live: LiveView; sim
         <label><input type="checkbox" checked={s.rule} onChange={(e) => sim.input({ type: "setServer", projectId: id, rule: e.target.checked })} /> {t("ops.serverRule", { pct: fmtPct(s.ruleBp, lang) })}</label>
         {!s.rule && (
           <>
-            <input type="number" min={0} step={1000} value={rent} style={{ width: "6rem" }} onChange={(e) => setRent(Number(e.target.value))} aria-label={t("ops.rent")} />
-            <button type="button" onClick={() => sim.input({ type: "setServer", projectId: id, rented: Math.max(0, Math.round(rent)) })}>{t("ops.rent")}</button>
+            <NumberField min={0} step={1000} value={rent} style={{ width: "6rem" }} onChange={setRent} aria-label={t("ops.rent")} lang={lang} t={t} />
+            <button type="button" disabled={Number.isNaN(rent)} onClick={() => sim.input({ type: "setServer", projectId: id, rented: rent })}>{t("ops.rent")}</button>
           </>
         )}
       </div>
@@ -176,10 +177,10 @@ function LiveBlock({ id, live, sim, t, lang }: { id: number; live: LiveView; sim
       <div className="small">
         <label>
           {t("ops.campaign")}{" "}
-          <input type="number" min={0} max={Math.floor(live.campaign.maxCent / 100)} step={10000} value={campaign} style={{ width: "7rem" }}
-            onChange={(e) => setCampaign(Number(e.target.value))} aria-label={t("ops.campaign")} />
+          <NumberField decimals={2} min={0} max={live.campaign.maxCent} step={1_000_000} value={campaign} style={{ width: "7rem" }}
+            onChange={setCampaign} aria-label={t("ops.campaign")} lang={lang} t={t} />
         </label>{" "}
-        <button type="button" onClick={() => sim.input({ type: "setLive", projectId: id, campaignCent: Math.max(0, Math.min(live.campaign.maxCent, Math.round(campaign) * 100)) })}>{t("ops.campaignSet")}</button>
+        <button type="button" disabled={Number.isNaN(campaign)} onClick={() => sim.input({ type: "setLive", projectId: id, campaignCent: Math.min(live.campaign.maxCent, campaign) })}>{t("ops.campaignSet")}</button>
         <div className="muted">{t("ops.campaignInfo", {
           month: fmtMoney(live.campaign.monthlyCent, lang), n: fmtInt(live.campaign.joined, lang), cost: fmtMoney(live.campaign.costPerPlayerCent, lang),
           pct: fmtPct(live.campaign.efficiencyBp, lang), max: fmtMoney(live.campaign.maxCent, lang),

@@ -4,6 +4,7 @@ import type { ViewModel } from "../../sim/view/view";
 import type { Sim } from "../useSim";
 import { fmtMoney, fmtMoneyFull, fmtMoneyShort, fmtPct } from "../format";
 import type { Lang, T } from "../texts";
+import { NumberField } from "../NumberField";
 
 function MonthBars({ view, t, lang }: { view: ViewModel; t: T; lang: Lang }) {
   const months = view.finance.ledger.slice(-12);
@@ -64,8 +65,7 @@ const ALWAYS = ["finance.sales", "finance.wages", "finance.rent"];
 
 export function FinancePanel({ view, sim, t, lang }: { view: ViewModel; sim: Sim; t: T; lang: Lang }) {
   const f = view.finance;
-  const [amount, setAmount] = useState("10000");
-  const cents = Math.round(Number(amount.replace(/[^0-9]/g, "")) * 100);
+  const [cents, setCents] = useState(1_000_000);
   const last = view.finance.ledger.slice(-12);
   // Prüfung Fable 03.11.2026: „keine Zahl ohne Vergleich“ – die zwölf Monate davor als zweite Spalte.
   const before = view.finance.ledger.length >= 24 ? view.finance.ledger.slice(-24, -12) : null;
@@ -115,11 +115,11 @@ export function FinancePanel({ view, sim, t, lang }: { view: ViewModel; sim: Sim
       <div className="loan-row">
         <label>
           {t("finance.amount")}
-          <input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <NumberField decimals={2} min={0} value={cents} onChange={setCents} lang={lang} t={t} />
         </label>
-        <button type="button" disabled={cents <= 0 || f.loanCent + cents > f.creditLimitCent}
+        <button type="button" disabled={!(cents > 0) || f.loanCent + cents > f.creditLimitCent}
           onClick={() => sim.input({ type: "takeLoan", amountCent: cents })}>{t("finance.take")}</button>
-        <button type="button" disabled={cents <= 0 || cents > f.loanCent || cents > view.moneyCent}
+        <button type="button" disabled={!(cents > 0) || cents > f.loanCent || cents > view.moneyCent}
           onClick={() => sim.input({ type: "repayLoan", amountCent: cents })}>{t("finance.repay")}</button>
       </div>
     </section>

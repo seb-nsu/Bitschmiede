@@ -256,5 +256,11 @@
   "save.listLoading": "Spielstände werden gelesen …",
   "start.seed.error": "Der Seed braucht genau 16 Zeichen aus 0–9 und a–f.",
   "start.year.error": "Bitte ein ganzes Jahr von {from} bis {to} eingeben.",
-  "start.endYear.error": "Das Endjahr muss ein ganzes Jahr von {from} bis {to} sein."
+  "start.endYear.error": "Das Endjahr muss ein ganzes Jahr von {from} bis {to} sein.",
+  "number.unreadable": "Zahl nicht lesbar. So geht es: 1.500.000 oder 1,5 Mio.",
+  "number.plain": "Zahl nicht lesbar. Bitte eine ganze Zahl ohne Kürzel eingeben, z. B. 1.500.",
+  "number.whole": "Bitte eine ganze Zahl eingeben.",
+  "number.decimals": "Höchstens {n} Nachkommastellen.",
+  "number.min": "Mindestens {min}.",
+  "number.range": "Erlaubt ist {min} bis {max}."
 }

@@ -6,14 +6,11 @@ import type { DealView, SubsidiaryView } from "../../sim/view/konzernView";
 import type { Sim } from "../useSim";
 import { fmtMoney, fmtPct } from "../format";
 import type { Lang, T } from "../texts";
-
-function euros(text: string): number {
-  return Math.round(Number(text.replace(/[^0-9]/g, "")) * 100);
-}
+import { NumberField } from "../NumberField";
 
 function Deal({ d, sim, t, lang }: { d: DealView; sim: Sim; t: T; lang: Lang }) {
-  const [bid, setBid] = useState(String(Math.round(d.range.mid / 100)));
-  const [loan, setLoan] = useState("0");
+  const [bid, setBid] = useState(Math.round(d.range.mid / 100) * 100);
+  const [loan, setLoan] = useState(0);
   return (
     <li className="vcard">
       <strong>{d.studio}</strong>
@@ -36,11 +33,11 @@ function Deal({ d, sim, t, lang }: { d: DealView; sim: Sim; t: T; lang: Lang }) 
           {d.diligence === "keine" && (
             <button type="button" onClick={() => sim.input({ type: "acquire", action: "pruefen", dealId: d.id })}>{t("konzern.diligence", { cost: fmtMoney(d.diligenceCostCent, lang) })}</button>
           )}{" "}
-          <label>{t("konzern.bid")} <input inputMode="numeric" size={12} value={bid} onChange={(e) => setBid(e.target.value)} /></label>{" "}
-          <label>{t("konzern.loan")} <input inputMode="numeric" size={10} value={loan} onChange={(e) => setLoan(e.target.value)} /></label>{" "}
+          <label>{t("konzern.bid")} <NumberField decimals={2} min={0} size={12} value={bid} onChange={setBid} lang={lang} t={t} /></label>{" "}
+          <label>{t("konzern.loan")} <NumberField decimals={2} min={0} size={10} value={loan} onChange={setLoan} lang={lang} t={t} /></label>{" "}
           <button
-            type="button" className="primary" disabled={d.diligence === "laufend"}
-            onClick={() => sim.input({ type: "acquire", action: "bieten", dealId: d.id, bidCent: euros(bid), loanCent: euros(loan), retentionCent: 0 })}
+            type="button" className="primary" disabled={d.diligence === "laufend" || Number.isNaN(bid) || Number.isNaN(loan)}
+            onClick={() => sim.input({ type: "acquire", action: "bieten", dealId: d.id, bidCent: bid, loanCent: loan, retentionCent: 0 })}
           >{t("konzern.submit")}</button>
         </div>
       )}
@@ -52,7 +49,7 @@ function Deal({ d, sim, t, lang }: { d: DealView; sim: Sim; t: T; lang: Lang }) 
 }
 
 function Sub({ s, sim, t, lang }: { s: SubsidiaryView; sim: Sim; t: T; lang: Lang }) {
-  const [amount, setAmount] = useState("0");
+  const [amount, setAmount] = useState(0);
   const directives = (patch: Partial<SubsidiaryView["directives"]>) =>
     sim.input({ type: "subsidiary", studioId: s.id, action: "vorgaben", directives: { ...s.directives, ...patch } });
   return (
@@ -82,11 +79,10 @@ function Sub({ s, sim, t, lang }: { s: SubsidiaryView; sim: Sim; t: T; lang: Lan
             {(["selbststaendig", "rahmen", "gesteuert"] as const).map((a) => <option key={a} value={a}>{t(`konzern.autonomy.${a}`)}</option>)}
           </select>
         </label>{" "}
-        <label title={t("konzern.flowHint")}>{t("konzern.flow")} <input inputMode="numeric" size={10} value={amount} onChange={(e) => setAmount(e.target.value)} /></label>{" "}
-        <button type="button" onClick={() => {
-          const cent = euros(amount);
-          if (cent === 0) return;
-          sim.input({ type: "subsidiary", studioId: s.id, action: amount.trim().startsWith("-") || amount.trim().startsWith("−") ? "entnehmen" : "zuschiessen", amountCent: cent });
+        <label title={t("konzern.flowHint")}>{t("konzern.flow")} <NumberField decimals={2} size={10} value={amount} onChange={setAmount} lang={lang} t={t} /></label>{" "}
+        <button type="button" disabled={Number.isNaN(amount)} onClick={() => {
+          if (amount === 0) return;
+          sim.input({ type: "subsidiary", studioId: s.id, action: amount < 0 ? "entnehmen" : "zuschiessen", amountCent: Math.abs(amount) });
         }}>{t("konzern.book.flow")}</button>
       </div>
       <details className="small">
