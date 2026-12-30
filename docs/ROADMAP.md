@@ -24,7 +24,7 @@ Reihenfolge: Etappen bis 6c ergeben den Umfang von 1.0; alle sind gebaut. Danach
 | Punkt | Was fehlt | Wann |
 | --- | --- | --- |
 | Spieltest | zwei Personen nach `docs/SPIELTEST-1.0.md` (ersetzt den Plan aus 4b, enthält den Einstieg aus 6c) | vor Early Access |
-| Feedback-Versand | Empfänger für E-Mail oder GitHub-Issue in `data/config/feedback.json` | Entscheidung Projektleitung |
+| Feedback-Versand | Google-Formular ist in `data/config/feedback.json` eingetragen (`formUrl`); E-Mail und GitHub-Issue bleiben leer und damit ohne Knopf | erledigt |
 | Startprofile | „kleines Studio“ und „etabliertes Studio“ für das freie Startjahr (KRN-R70) | nach dem Spieltest |
 | Geld bis 2040 | Korridor „Mittel“ entschieden; globale Hebel scheitern, Vorschlag: Wertungen stauchen, dann Löhne +15 % | nach dem Spieltest |
 | Vertriebsanteile | 60/65 % bleiben (Entscheidung Projektleitung 03.11.2026) | erledigt |
@@ -38,7 +38,7 @@ Reihenfolge: Etappen bis 6c ergeben den Umfang von 1.0; alle sind gebaut. Danach
 
 | Schritt | Inhalt | Abnahme |
 | --- | --- | --- |
-| Early Access | nach dem Spieltest 4b und dem Geld-Balancing; Steam-Seite, Spielstände mit Migration | Spieltest bestanden |
+| Early Access | nach dem Spieltest 1.0 und dem Geld-Balancing; Steam-Seite, Spielstände mit Migration | Spieltest bestanden |
 | 1.0 | endgültige Grafik und Musik, alle sechs Szenarien (gebaut 03.11.2026), Balancing 1980–2040, Barrierefreiheit (Einstellungen gebaut 03.11.2026), Mod-Unterstützung für Daten (gebaut 03.11.2026, Anleitung `docs/MODDING.md`) | Abnahmekriterien 1–6 des Etappenplans |
 
 ## Nach 1.0 (S13)
